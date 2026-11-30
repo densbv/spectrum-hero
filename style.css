@@ -1,0 +1,12 @@
+body {
+    background: #111; 
+    margin: 0;
+}
+
+#gameCanvas { 
+    border: 2px solid #00ff88; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    height: 100vh;
+}
