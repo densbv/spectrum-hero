@@ -1,10 +1,37 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d'); // наша «кисточка»
 resizeCanvas();
-const speed = 10;
+const speed = 2;
 const heroSize = 40;
 let heroX = canvas.width / 2;
 let heroY = canvas.height - heroSize - 60
+
+const keys = {};
+
+window.addEventListener('keydown', function (event) {
+    keys[event.key] = true;
+});
+
+window.addEventListener('keyup', function (event) {
+    keys[event.key] = false;
+});
+
+window.addEventListener('resize', function (event) {
+    resizeCanvas();
+});
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+function gameLoop() {
+    update(); // 1. Посчитали новые координаты
+    draw();   // 2. Нарисовали квадрат на новом месте
+    requestAnimationFrame(gameLoop); // 3. Сказали браузеру: «Повтори это через 1/60 секунды»
+}
+
+gameLoop(); // Запустили моторчик один раз при старте!
 
 function draw() {
     // 1. Закрашиваем весь экран космоса чёрным цветом
@@ -16,42 +43,29 @@ function draw() {
     ctx.fillRect(heroX, heroY, heroSize, heroSize);
 }
 
-draw();
-
-window.addEventListener('keydown', function (event) {
-    if (event.key === 'ArrowLeft') {
+function update() {
+    if (keys['ArrowLeft']) {
         heroX -= speed;
         if (heroX < 0) {
             heroX = 0;
         }
-    }
-    if (event.key === 'ArrowRight') {
+    };
+    if (keys['ArrowRight']) {
         heroX += speed;
         if (heroX > canvas.width - heroSize) {
             heroX = canvas.width - heroSize;
         }
     }
-    if (event.key === 'ArrowUp') {
+    if (keys['ArrowUp']) {
         heroY -= speed;
         if (heroY < 0) {
             heroY = 0;
         }
     }
-    if (event.key === 'ArrowDown') {
+    if (keys['ArrowDown']) {
         heroY += speed;
         if (heroY > canvas.height - heroSize) {
             heroY = canvas.height - heroSize;
         }
     }
-    draw(); // Перерисовываем экран с новыми координатами!
-});
-
-window.addEventListener('resize', function (event) {
-    resizeCanvas();
-    draw(); // Перерисовываем экран с новыми координатами!
-});
-
-function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
 }
