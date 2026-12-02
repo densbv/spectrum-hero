@@ -1,8 +1,12 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d'); // наша «кисточка»
+
 resizeCanvas();
+
+const shipImg = new Image();
+shipImg.src = 'assets/ship_4.png'
 const speed = 2;
-const heroSize = 40;
+const heroSize = 48;
 let heroX = canvas.width / 2;
 let heroY = canvas.height - heroSize - 60
 
@@ -40,7 +44,8 @@ function draw() {
 
     // 2. Берём зелёную краску и рисуем героя (40x40 пикселей)
     ctx.fillStyle = '#00ff88';
-    ctx.fillRect(heroX, heroY, heroSize, heroSize);
+    //ctx.fillRect(heroX, heroY, heroSize, heroSize);
+    ctx.drawImage(shipImg, heroX, heroY, heroSize, heroSize);
 }
 
 function update() {
