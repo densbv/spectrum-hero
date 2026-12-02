@@ -9,6 +9,17 @@ const speed = 2;
 const heroSize = 48;
 let heroX = canvas.width / 2;
 let heroY = canvas.height - heroSize - 60
+const stars = [];
+//const starCount = Math.floor(Math.random() * 81) + 70;
+
+for (let i = 0; i < 70; i++) {
+    const star = {};
+    star.x = Math.random() * canvas.width;
+    star.y = Math.random() * canvas.height;
+    star.size = Math.random() * 1 + 1.5;
+    star.speed = Math.random() * 2 + 0.5;
+    stars.push(star);
+}
 
 const keys = {};
 
@@ -42,6 +53,15 @@ function draw() {
     ctx.fillStyle = 'black';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+    ctx.fillStyle = 'white';
+    ctx.shadowBlur = 8; 
+    ctx.shadowColor = 'white';
+    stars.forEach(star => {
+        ctx.fillRect(star.x, star.y, star.size, star.size);
+    });
+    ctx.shadowBlur = 0;
+    
+
     // 2. Берём зелёную краску и рисуем героя (40x40 пикселей)
     ctx.fillStyle = '#00ff88';
     //ctx.fillRect(heroX, heroY, heroSize, heroSize);
@@ -73,4 +93,11 @@ function update() {
             heroY = canvas.height - heroSize;
         }
     }
+    stars.forEach(star => {
+        star.y += star.speed;
+        if(star.y > canvas.height){
+            star.y = 0;
+            star.x = Math.random() * canvas.width;
+        }
+    });
 }
