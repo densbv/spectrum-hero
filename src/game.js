@@ -11,8 +11,12 @@ let heroX = canvas.width / 2;
 let heroY = canvas.height - heroSize - 60;
 const stars = [];
 //const starCount = Math.floor(Math.random() * 81) + 70;
+let flowSpeed = 1;
 
-for (let i = 0; i < 70; i++) {
+let isPaused = false;
+let score = 0;
+
+for (let i = 0; i < 50; i++) {
     const star = {};
     star.x = Math.random() * canvas.width;
     star.y = Math.random() * canvas.height;
@@ -39,6 +43,9 @@ const keys = {};
 
 window.addEventListener('keydown', function (event) {
     keys[event.key] = true;
+    if (event.code === 'KeyP' || event.code === 'Escape') {
+        isPaused = !isPaused;
+    }
     if (event.code === 'Space') {
         const bullet = {
             width: 4,
@@ -49,6 +56,9 @@ window.addEventListener('keydown', function (event) {
         };
         bullets.push(bullet);
     }
+    if (event.code === 'Digit1') flowSpeed = 1; //(крейсерский ход)
+    if (event.code === 'Digit2') flowSpeed = 2; //(ускоренный)
+    if (event.code === 'Digit3') flowSpeed = 3.5; //(гиперпрыжок / форсаж!)
 });
 
 window.addEventListener('keyup', function (event) {
@@ -66,7 +76,7 @@ function resizeCanvas() {
 }
 
 function gameLoop() {
-    update(); // 1. Посчитали новые координаты
+    if (!isPaused) update(); // 1. Посчитали новые координаты
     draw();   // 2. Нарисовали квадрат на новом месте
     requestAnimationFrame(gameLoop); // 3. Сказали браузеру: «Повтори это через 1/60 секунды»
 }
@@ -79,9 +89,9 @@ function draw() {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // 2. Рисуем звезды
-    ctx.fillStyle = 'white';
-    ctx.shadowBlur = 8;
-    ctx.shadowColor = 'white';
+    ctx.fillStyle = '#667788';
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = '#ffffff';
     stars.forEach(star => {
         ctx.fillRect(star.x, star.y, star.size, star.size);
     });
@@ -103,6 +113,19 @@ function draw() {
         ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height)
     });
     ctx.shadowBlur = 0;
+
+    if (isPaused) {
+        ctx.fillStyle = 'white';
+        ctx.font = '32px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('PAUSED', canvas.width / 2, canvas.height / 2);
+    }
+
+    const formattedScore = String(score).padStart(6, '0');
+    ctx.fillStyle = '#00ff88';
+    ctx.font = '24px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(formattedScore, canvas.width - 30, 45);
 }
 
 function update() {
@@ -131,17 +154,17 @@ function update() {
         }
     }
     stars.forEach(star => {
-        star.y += star.speed;
+        star.y += star.speed * flowSpeed;;
         if (star.y > canvas.height) {
             star.y = 0;
             star.x = Math.random() * canvas.width;
         }
     });
     meteors.forEach(meteor => {
-        meteor.y += meteor.speed;
+        meteor.y += meteor.speed * flowSpeed;
     });
-    meteors = meteors.filter(m => m.y < canvas.height);
-    spawnTimer++;
+
+    spawnTimer += flowSpeed;
     if (spawnTimer >= nextSpawn) {
         const meteor = {};
         resetMeteor(meteor);
@@ -151,8 +174,19 @@ function update() {
     }
     bullets.forEach(bullet => {
         bullet.y -= bullet.speed;
+        meteors.forEach(meteor => {
+            if (bullet.x < meteor.x + meteor.size.w
+                && bullet.x + bullet.width > meteor.x
+                && bullet.y < meteor.y + meteor.size.h
+                && bullet.y + bullet.height > meteor.y) {
+                bullet.y = -100; // буллет хит, удаление пули
+                meteor.destroyed = true;
+                score += 10;
+            }
+        });
     });
     bullets = bullets.filter(b => b.y + b.height > 0);
+    meteors = meteors.filter(m => m.y < canvas.height && !m.destroyed);
 }
 
 function resetMeteor(meteor) {
