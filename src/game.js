@@ -4,7 +4,7 @@ const ctx = canvas.getContext('2d'); // наша «кисточка»
 resizeCanvas();
 
 const shipImg = new Image();
-shipImg.src = 'assets/ship_4.png'
+shipImg.src = 'assets/ships/ship_4.png';
 const speed = 2;
 const heroSize = 48;
 let heroX = canvas.width / 2;
@@ -21,13 +21,25 @@ for (let i = 0; i < 70; i++) {
     stars.push(star);
 }
 
+let meteors = [];
+const meteorTemplates = [
+    { type: 'big', img: 'assets/meteors/meteorGrey_big1.png', width: 101, height: 84 },
+    { type: 'big', img: 'assets/meteors/meteorGrey_big2.png', width: 120, height: 98 },
+    { type: 'big', img: 'assets/meteors/meteorGrey_big3.png', width: 89, height: 82 },
+    { type: 'big', img: 'assets/meteors/meteorGrey_big4.png', width: 98, height: 96 },
+    { type: 'med', img: 'assets/meteors/meteorGrey_med1.png', width: 43, height: 43 },
+    { type: 'med', img: 'assets/meteors/meteorGrey_med2.png', width: 45, height: 40 },
+];
+let spawnTimer = 0;
+let nextSpawn = 90;
+
 let bullets = [];
 
 const keys = {};
 
 window.addEventListener('keydown', function (event) {
     keys[event.key] = true;
-    if (event.code === 'Space'){
+    if (event.code === 'Space') {
         const bullet = {
             width: 4,
             height: 16,
@@ -68,20 +80,23 @@ function draw() {
 
     // 2. Рисуем звезды
     ctx.fillStyle = 'white';
-    ctx.shadowBlur = 8; 
+    ctx.shadowBlur = 8;
     ctx.shadowColor = 'white';
     stars.forEach(star => {
         ctx.fillRect(star.x, star.y, star.size, star.size);
     });
     ctx.shadowBlur = 0;
-    
+
+    meteors.forEach(meteor => {
+        ctx.drawImage(meteor.img, meteor.x, meteor.y, meteor.size.w, meteor.size.h);
+    });
 
     // 3. Берём зелёную краску и рисуем героя (40x40 пикселей)
     ctx.fillStyle = '#00ff88';
     //ctx.fillRect(heroX, heroY, heroSize, heroSize);
     ctx.drawImage(shipImg, heroX, heroY, heroSize, heroSize);
 
-    ctx.shadowBlur = 10; 
+    ctx.shadowBlur = 10;
     ctx.shadowColor = '#00ff88';
     ctx.fillStyle = '#00ff88';
     bullets.forEach(bullet => {
@@ -117,13 +132,39 @@ function update() {
     }
     stars.forEach(star => {
         star.y += star.speed;
-        if(star.y > canvas.height){
+        if (star.y > canvas.height) {
             star.y = 0;
             star.x = Math.random() * canvas.width;
         }
     });
+    meteors.forEach(meteor => {
+        meteor.y += meteor.speed;
+    });
+    meteors = meteors.filter(m => m.y < canvas.height);
+    spawnTimer++;
+    if (spawnTimer >= nextSpawn) {
+        const meteor = {};
+        resetMeteor(meteor);
+        meteors.push(meteor);
+        spawnTimer = 0;
+        nextSpawn = Math.floor(Math.random() * 120) + 120;
+    }
     bullets.forEach(bullet => {
         bullet.y -= bullet.speed;
     });
     bullets = bullets.filter(b => b.y + b.height > 0);
+}
+
+function resetMeteor(meteor) {
+    const randomIndex = Math.floor(Math.random() * meteorTemplates.length);
+    const template = meteorTemplates[randomIndex];
+
+    const img = new Image();
+    img.src = template.img;
+
+    meteor.img = img;
+    meteor.size = { w: template.width, h: template.height };
+    meteor.speed = template.type === "med" ? 2 : 1.5;
+    meteor.x = Math.random() * (canvas.width - template.width);
+    meteor.y = -template.height; // Появляется плавно из-за верхнего края!
 }
