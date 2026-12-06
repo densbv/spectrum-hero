@@ -15,6 +15,9 @@ let flowSpeed = 1;
 
 let isPaused = false;
 let score = 0;
+let lives = 3;
+let invulnerableTimer = 0;
+let isGameOver = false;
 
 for (let i = 0; i < 50; i++) {
     const star = {};
@@ -46,7 +49,19 @@ window.addEventListener('keydown', function (event) {
     if (event.code === 'KeyP' || event.code === 'Escape') {
         isPaused = !isPaused;
     }
-    if (event.code === 'Space') {
+    if (isGameOver && event.code === 'KeyR') {
+        lives = 3;
+        score = 0;
+        meteors = [];
+        bullets = [];
+        invulnerableTimer = 0;
+        spawnTimer = 0;
+        heroX = canvas.width / 2;
+        heroY = canvas.height - heroSize - 60;
+        isGameOver = false;
+        flowSpeed = 1;
+    }
+    if (event.code === 'Space' && !isPaused && !isGameOver) {
         const bullet = {
             width: 4,
             height: 16,
@@ -76,7 +91,7 @@ function resizeCanvas() {
 }
 
 function gameLoop() {
-    if (!isPaused) update(); // 1. Посчитали новые координаты
+    if (!isPaused && !isGameOver) update(); // 1. Посчитали новые координаты
     draw();   // 2. Нарисовали квадрат на новом месте
     requestAnimationFrame(gameLoop); // 3. Сказали браузеру: «Повтори это через 1/60 секунды»
 }
@@ -104,7 +119,12 @@ function draw() {
     // 3. Берём зелёную краску и рисуем героя (40x40 пикселей)
     ctx.fillStyle = '#00ff88';
     //ctx.fillRect(heroX, heroY, heroSize, heroSize);
+    //ctx.drawImage(shipImg, heroX, heroY, heroSize, heroSize);
+    if (invulnerableTimer > 0 && Math.floor(invulnerableTimer / 15) % 2 !== 0) {
+        ctx.globalAlpha = 0.3;
+    }
     ctx.drawImage(shipImg, heroX, heroY, heroSize, heroSize);
+    ctx.globalAlpha = 1;
 
     ctx.shadowBlur = 10;
     ctx.shadowColor = '#00ff88';
@@ -126,6 +146,22 @@ function draw() {
     ctx.font = '24px monospace';
     ctx.textAlign = 'right';
     ctx.fillText(formattedScore, canvas.width - 30, 45);
+
+    ctx.fillStyle = '#ff4466';
+    ctx.font = '24px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('♥ '.repeat(lives), 30, 45);
+
+    if (isGameOver === true) {
+        ctx.fillStyle = '#ff4466';
+        ctx.font = '32px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('GAME OVER', canvas.width / 2, canvas.height / 2);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '24px monospace';
+        ctx.fillText('Нажмите R для перезапуска', canvas.width / 2, canvas.height / 2 + 30);
+    }
 }
 
 function update() {
@@ -162,6 +198,16 @@ function update() {
     });
     meteors.forEach(meteor => {
         meteor.y += meteor.speed * flowSpeed;
+        if (!meteor.destroyed && invulnerableTimer === 0) {
+            if (heroX + 6 < meteor.x + meteor.size.w
+                && heroX + 6 + heroSize - 12 > meteor.x
+                && heroY < meteor.y + meteor.size.h
+                && heroY + heroSize - 12 > meteor.y) {
+                lives--;
+                meteor.destroyed = true;
+                invulnerableTimer = 120;
+            }
+        }
     });
 
     spawnTimer += flowSpeed;
@@ -187,6 +233,9 @@ function update() {
     });
     bullets = bullets.filter(b => b.y + b.height > 0);
     meteors = meteors.filter(m => m.y < canvas.height && !m.destroyed);
+
+    if (invulnerableTimer > 0) invulnerableTimer--;
+    if (lives <= 0) { isGameOver = true; }
 }
 
 function resetMeteor(meteor) {
