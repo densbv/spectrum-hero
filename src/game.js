@@ -4,7 +4,7 @@ const ctx = canvas.getContext('2d'); // наша «кисточка»
 resizeCanvas();
 
 const shipImg = new Image();
-shipImg.src = 'assets/ships/ship_4.png';
+shipImg.src = 'assets/Ships/ship_4.png';
 const speed = 2;
 const heroSize = 48;
 let heroX = canvas.width / 2;
@@ -30,12 +30,12 @@ for (let i = 0; i < 50; i++) {
 
 let meteors = [];
 const meteorTemplates = [
-    { type: 'big', img: 'assets/meteors/meteorGrey_big1.png', width: 101, height: 84 },
-    { type: 'big', img: 'assets/meteors/meteorGrey_big2.png', width: 120, height: 98 },
-    { type: 'big', img: 'assets/meteors/meteorGrey_big3.png', width: 89, height: 82 },
-    { type: 'big', img: 'assets/meteors/meteorGrey_big4.png', width: 98, height: 96 },
-    { type: 'med', img: 'assets/meteors/meteorGrey_med1.png', width: 43, height: 43 },
-    { type: 'med', img: 'assets/meteors/meteorGrey_med2.png', width: 45, height: 40 },
+    { type: 'big', img: 'assets/Meteors/meteorGrey_big1.png', width: 101, height: 84 },
+    { type: 'big', img: 'assets/Meteors/meteorGrey_big2.png', width: 120, height: 98 },
+    { type: 'big', img: 'assets/Meteors/meteorGrey_big3.png', width: 89, height: 82 },
+    { type: 'big', img: 'assets/Meteors/meteorGrey_big4.png', width: 98, height: 96 },
+    { type: 'med', img: 'assets/Meteors/meteorGrey_med1.png', width: 43, height: 43 },
+    { type: 'med', img: 'assets/Meteors/meteorGrey_med2.png', width: 45, height: 40 },
 ];
 let spawnTimer = 0;
 let nextSpawn = 90;
