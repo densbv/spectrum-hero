@@ -76,6 +76,7 @@ canvas.addEventListener('touchend', function (event) {
 });
 canvas.addEventListener('touchmove', function (event) {
     event.preventDefault();
+    flowSpeed = 2;
     targetX = event.touches[0].clientX - heroSize / 2;
     targetY = event.touches[0].clientY - heroSize - 30;
     if (targetX < 0) targetX = 0;
@@ -255,7 +256,7 @@ function update() {
             heroY += (targetY - heroY) * 0.05;
         }
     }
-    if (isTouching && !isPaused && !isGameOver && shootCooldown >= 30) {
+    if (isTouching && !isPaused && !isGameOver && shootCooldown >= 15) {
         const bullet = {
             width: 4,
             height: 16,
