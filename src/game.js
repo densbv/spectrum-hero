@@ -53,6 +53,7 @@ let targetY = heroY;
 canvas.addEventListener('touchstart', function (event) {
     event.preventDefault();
     isTouching = true;
+    flowSpeed = 2;
     targetX = event.touches[0].clientX - heroSize / 2;
     targetY = event.touches[0].clientY - heroSize - 30;
     if (isTouching && isGameOver) {
@@ -67,7 +68,7 @@ canvas.addEventListener('touchstart', function (event) {
         targetX = heroX;
         targetY = heroY;
         isGameOver = false;
-        flowSpeed = 1;
+        flowSpeed = 2;
     }
 }, { passive: false });
 canvas.addEventListener('touchend', function (event) {
