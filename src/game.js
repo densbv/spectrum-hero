@@ -1,14 +1,12 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d'); // наша «кисточка»
 
-resizeCanvas();
-
 const shipImg = new Image();
 shipImg.src = 'assets/ships/ship_4.png';
 const speed = 2;
 const heroSize = 48;
-let heroX = canvas.width / 2;
-let heroY = canvas.height - heroSize - 60;
+let heroX = 0;
+let heroY = 0;
 const stars = [];
 //const starCount = Math.floor(Math.random() * 81) + 70;
 let flowSpeed = 1;
@@ -18,6 +16,10 @@ let score = 0;
 let lives = 3;
 let invulnerableTimer = 0;
 let isGameOver = false;
+
+resizeCanvas();
+heroX = canvas.width / 2 - heroSize / 2;
+heroY = canvas.height - heroSize - 80;
 
 for (let i = 0; i < 50; i++) {
     const star = {};
@@ -88,6 +90,8 @@ function resizeCanvas() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
     ctx.imageSmoothingEnabled = false;
+    if(heroX > canvas.width - heroSize) heroX = canvas.width - heroSize;
+    if(heroY > canvas.height - heroSize) heroY = canvas.height - heroSize - 60;
 }
 
 function gameLoop() {
