@@ -46,6 +46,35 @@ let nextSpawn = 90;
 let bullets = [];
 
 const keys = {};
+let isTouching = false;
+let shootCooldown = 0;
+canvas.addEventListener('touchstart', function (event) {
+    isTouching = true;
+    if(isTouching && isGameOver){
+        lives = 3;
+        score = 0;
+        meteors = [];
+        bullets = [];
+        invulnerableTimer = 0;
+        spawnTimer = 0;
+        heroX = canvas.width / 2;
+        heroY = canvas.height - heroSize - 60;
+        isGameOver = false;
+        flowSpeed = 1;
+    }
+});
+canvas.addEventListener('touchend', function (event) {
+    isTouching = false;
+});
+canvas.addEventListener('touchmove', function (event) {
+    heroX = event.touches[0].clientX - heroSize / 2;
+    heroY = event.touches[0].clientY - heroSize - 30;
+    if (heroX < 0) heroX = 0;
+    if (heroX > canvas.width - heroSize) heroX = canvas.width - heroSize;
+    if (heroY < 0) heroY = 0;
+    if (heroY > canvas.height - heroSize) heroY = canvas.height - heroSize;
+});
+
 
 window.addEventListener('keydown', function (event) {
     keys[event.key] = true;
@@ -201,6 +230,18 @@ function update() {
             star.x = Math.random() * canvas.width;
         }
     });
+    if (isTouching) shootCooldown++;
+    if (isTouching && !isPaused && !isGameOver && shootCooldown >= 30) {
+        const bullet = {
+            width: 4,
+            height: 16,
+            x: heroX + heroSize / 2 - 2,
+            y: heroY,
+            speed: 8
+        };
+        bullets.push(bullet);
+        shootCooldown = 0;
+    }
     meteors.forEach(meteor => {
         meteor.y += meteor.speed * flowSpeed;
         if (!meteor.destroyed && invulnerableTimer === 0) {
