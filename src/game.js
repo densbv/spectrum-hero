@@ -147,7 +147,7 @@ function gameLoop(timestamp) {
     }
 }
 
-gameLoop(); // Запустили моторчик один раз при старте!
+requestAnimationFrame(gameLoop); // Запустили моторчик один раз при старте!
 
 function draw() {
     // 1. Закрашиваем весь экран космоса чёрным цветом
