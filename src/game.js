@@ -20,6 +20,7 @@ let isGameOver = false;
 resizeCanvas();
 heroX = canvas.width / 2 - heroSize / 2;
 heroY = canvas.height - heroSize - 80;
+setTimeout(resizeCanvas, 200);
 
 for (let i = 0; i < 50; i++) {
     const star = {};
@@ -87,8 +88,8 @@ window.addEventListener('resize', function (event) {
 });
 
 function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    canvas.width = document.documentElement.clientWidth;
+    canvas.height = document.documentElement.clientHeight;
     ctx.imageSmoothingEnabled = false;
     if(heroX > canvas.width - heroSize) heroX = canvas.width - heroSize;
     if(heroY > canvas.height - heroSize) heroY = canvas.height - heroSize - 60;
