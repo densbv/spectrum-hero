@@ -55,7 +55,7 @@ canvas.addEventListener('touchstart', function (event) {
     isTouching = true;
     targetX = event.touches[0].clientX - heroSize / 2;
     targetY = event.touches[0].clientY - heroSize - 30;
-    if(isTouching && isGameOver){
+    if (isTouching && isGameOver) {
         lives = 3;
         score = 0;
         meteors = [];
@@ -128,14 +128,21 @@ function resizeCanvas() {
     canvas.width = document.documentElement.clientWidth;
     canvas.height = document.documentElement.clientHeight;
     ctx.imageSmoothingEnabled = false;
-    if(heroX > canvas.width - heroSize) heroX = canvas.width - heroSize;
-    if(heroY > canvas.height - heroSize) heroY = canvas.height - heroSize - 60;
+    if (heroX > canvas.width - heroSize) heroX = canvas.width - heroSize;
+    if (heroY > canvas.height - heroSize) heroY = canvas.height - heroSize - 60;
 }
 
-function gameLoop() {
-    if (!isPaused && !isGameOver) update(); // 1. Посчитали новые координаты
-    draw();   // 2. Нарисовали квадрат на новом месте
-    requestAnimationFrame(gameLoop); // 3. Сказали браузеру: «Повтори это через 1/60 секунды»
+let lastTime = 0;
+const frameInterval = 1000 / 60;
+
+function gameLoop(timestamp) {
+    requestAnimationFrame(gameLoop);
+    const deltaTime = timestamp - lastTime;
+    if (deltaTime >= frameInterval) {
+        lastTime = timestamp - (deltaTime % frameInterval);
+        if (!isPaused && !isGameOver) update(); // 1. Посчитали новые координаты
+        draw();   // 2. Нарисовали квадрат на новом месте
+    }
 }
 
 gameLoop(); // Запустили моторчик один раз при старте!
@@ -240,10 +247,10 @@ function update() {
     });
     if (isTouching) {
         shootCooldown++;
-        if(targetX != heroX){
+        if (targetX != heroX) {
             heroX += (targetX - heroX) * 0.05;
         }
-        if(targetY != heroY){
+        if (targetY != heroY) {
             heroY += (targetY - heroY) * 0.05;
         }
     }
