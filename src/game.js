@@ -250,10 +250,10 @@ function update() {
     if (isTouching) {
         shootCooldown++;
         if (targetX != heroX) {
-            heroX += (targetX - heroX) * 0.05;
+            heroX += (targetX - heroX) * 0.08;
         }
         if (targetY != heroY) {
-            heroY += (targetY - heroY) * 0.05;
+            heroY += (targetY - heroY) * 0.08;
         }
     }
     if (isTouching && !isPaused && !isGameOver && shootCooldown >= 15) {
