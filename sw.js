@@ -1,0 +1,45 @@
+const CACHE_NAME = "spectrum-hero-v1";
+const ASSETS = [
+  "/spectrum-hero/",
+  "/spectrum-hero/index.html",
+  "/spectrum-hero/style.css",
+  "/spectrum-hero/manifest.json",
+  "/spectrum-hero/src/game.js",
+  "/spectrum-hero/assets/ships/ship_4.png",
+  "/spectrum-hero/assets/icons/icon-512.png",
+  "/spectrum-hero/assets/icons/icon-192.png",
+  "/spectrum-hero/assets/meteors/meteorGrey_big1.png",
+  "/spectrum-hero/assets/meteors/meteorGrey_big2.png",
+  "/spectrum-hero/assets/meteors/meteorGrey_big3.png",
+  "/spectrum-hero/assets/meteors/meteorGrey_big4.png",
+  "/spectrum-hero/assets/meteors/meteorGrey_med1.png",
+  "/spectrum-hero/assets/meteors/meteorGrey_med2.png"
+];
+
+self.addEventListener("install", event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(
+        keys
+          .filter(key => key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", event => {
+  event.respondWith(
+    caches.match(event.request).then(cached => {
+      return cached || fetch(event.request);
+    })
+  );
+});
