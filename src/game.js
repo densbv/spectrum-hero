@@ -3,13 +3,13 @@ const ctx = canvas.getContext('2d'); // наша «кисточка»
 
 const shipImg = new Image();
 shipImg.src = 'assets/ships/ship_4.png';
-const speed = 2;
+const speed = 6;
 const heroSize = 48;
 let heroX = 0;
 let heroY = 0;
 const stars = [];
 //const starCount = Math.floor(Math.random() * 81) + 70;
-let flowSpeed = 1;
+let flowSpeed = 2;
 
 let isPaused = false;
 let score = 0;
@@ -101,7 +101,7 @@ window.addEventListener('keydown', function (event) {
         heroX = canvas.width / 2;
         heroY = canvas.height - heroSize - 60;
         isGameOver = false;
-        flowSpeed = 1;
+        flowSpeed = 2;
     }
     if (event.code === 'Space' && !isPaused && !isGameOver) {
         const bullet = {
@@ -109,13 +109,13 @@ window.addEventListener('keydown', function (event) {
             height: 16,
             x: heroX + heroSize / 2 - 2,
             y: heroY,
-            speed: 8
+            speed: 16
         };
         bullets.push(bullet);
     }
-    if (event.code === 'Digit1') flowSpeed = 1; //(крейсерский ход)
-    if (event.code === 'Digit2') flowSpeed = 2; //(ускоренный)
-    if (event.code === 'Digit3') flowSpeed = 3.5; //(гиперпрыжок / форсаж!)
+    if (event.code === 'Digit1') flowSpeed = 2; //(крейсерский ход)
+    if (event.code === 'Digit2') flowSpeed = 4; //(ускоренный)
+    if (event.code === 'Digit3') flowSpeed = 6; //(гиперпрыжок / форсаж!)
 });
 
 window.addEventListener('keyup', function (event) {
@@ -262,7 +262,7 @@ function update() {
             height: 16,
             x: heroX + heroSize / 2 - 2,
             y: heroY,
-            speed: 8
+            speed: 16
         };
         bullets.push(bullet);
         shootCooldown = 0;
