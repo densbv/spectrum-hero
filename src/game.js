@@ -104,13 +104,7 @@ window.addEventListener('keydown', function (event) {
         flowSpeed = 2;
     }
     if (event.code === 'Space' && !isPaused && !isGameOver) {
-        const bullet = {
-            width: 4,
-            height: 16,
-            x: heroX + heroSize / 2 - 2,
-            y: heroY,
-            speed: 16
-        };
+        const bullet = new Bullet(heroX + heroSize / 2 - 2, heroY);
         bullets.push(bullet);
     }
     if (event.code === 'Digit1') flowSpeed = 2; //(крейсерский ход)
@@ -177,13 +171,10 @@ function draw() {
     ctx.drawImage(shipImg, heroX, heroY, heroSize, heroSize);
     ctx.globalAlpha = 1;
 
-    ctx.shadowBlur = 10;
-    ctx.shadowColor = '#00ff88';
-    ctx.fillStyle = '#00ff88';
+    // Draw Bullets
     bullets.forEach(bullet => {
-        ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height)
+        bullet.draw(ctx);
     });
-    ctx.shadowBlur = 0;
 
     if (isPaused) {
         ctx.fillStyle = 'white';
@@ -257,13 +248,7 @@ function update() {
         }
     }
     if (isTouching && !isPaused && !isGameOver && shootCooldown >= 15) {
-        const bullet = {
-            width: 4,
-            height: 16,
-            x: heroX + heroSize / 2 - 2,
-            y: heroY,
-            speed: 16
-        };
+        const bullet = new Bullet(heroX + heroSize / 2 - 2, heroY);
         bullets.push(bullet);
         shootCooldown = 0;
     }
@@ -290,7 +275,7 @@ function update() {
         nextSpawn = Math.floor(Math.random() * 120) + 120;
     }
     bullets.forEach(bullet => {
-        bullet.y -= bullet.speed;
+        bullet.update();
         meteors.forEach(meteor => {
             if (bullet.x < meteor.x + meteor.size.w
                 && bullet.x + bullet.width > meteor.x

@@ -12,11 +12,13 @@
 
 <body>
     <canvas id="gameCanvas"></canvas>
+    <script src="src/Bullet.js"></script>
     <script src="src/game.js"></script>
+
     <script>
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => {
-                navigator.serviceWorker.register("/spectrum-hero/sw.js");
+                navigator.serviceWorker.register("/spectrum-hero/sw.js", { updateViaCache: "none" });
             });
         }
     </script>
