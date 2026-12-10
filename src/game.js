@@ -32,14 +32,7 @@ for (let i = 0; i < 50; i++) {
 }
 
 let meteors = [];
-const meteorTemplates = [
-    { type: 'big', img: 'assets/meteors/meteorGrey_big1.png', width: 101, height: 84 },
-    { type: 'big', img: 'assets/meteors/meteorGrey_big2.png', width: 120, height: 98 },
-    { type: 'big', img: 'assets/meteors/meteorGrey_big3.png', width: 89, height: 82 },
-    { type: 'big', img: 'assets/meteors/meteorGrey_big4.png', width: 98, height: 96 },
-    { type: 'med', img: 'assets/meteors/meteorGrey_med1.png', width: 43, height: 43 },
-    { type: 'med', img: 'assets/meteors/meteorGrey_med2.png', width: 45, height: 40 },
-];
+
 let spawnTimer = 0;
 let nextSpawn = 90;
 
@@ -157,8 +150,9 @@ function draw() {
     });
     ctx.shadowBlur = 0;
 
+    // Draw Meteors
     meteors.forEach(meteor => {
-        ctx.drawImage(meteor.img, meteor.x, meteor.y, meteor.size.w, meteor.size.h);
+        meteor.draw(ctx);
     });
 
     // 3. Берём зелёную краску и рисуем героя (40x40 пикселей)
@@ -253,7 +247,7 @@ function update() {
         shootCooldown = 0;
     }
     meteors.forEach(meteor => {
-        meteor.y += meteor.speed * flowSpeed;
+        meteor.update(flowSpeed);
         if (!meteor.destroyed && invulnerableTimer === 0) {
             if (heroX + 6 < meteor.x + meteor.size.w
                 && heroX + 6 + heroSize - 12 > meteor.x
@@ -268,9 +262,7 @@ function update() {
 
     spawnTimer += flowSpeed;
     if (spawnTimer >= nextSpawn) {
-        const meteor = {};
-        resetMeteor(meteor);
-        meteors.push(meteor);
+        meteors.push(new Meteor(canvas));
         spawnTimer = 0;
         nextSpawn = Math.floor(Math.random() * 120) + 120;
     }
@@ -292,18 +284,4 @@ function update() {
 
     if (invulnerableTimer > 0) invulnerableTimer--;
     if (lives <= 0) { isGameOver = true; }
-}
-
-function resetMeteor(meteor) {
-    const randomIndex = Math.floor(Math.random() * meteorTemplates.length);
-    const template = meteorTemplates[randomIndex];
-
-    const img = new Image();
-    img.src = template.img;
-
-    meteor.img = img;
-    meteor.size = { w: template.width, h: template.height };
-    meteor.speed = template.type === "med" ? 2 : 1.5;
-    meteor.x = Math.random() * (canvas.width - template.width);
-    meteor.y = -template.height; // Появляется плавно из-за верхнего края!
 }
