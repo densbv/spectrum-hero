@@ -8,6 +8,8 @@ class Hero {
     x = 0;
     y = 0;
     shootCooldown = 0;
+    laserEnergy = 100;
+    shieldEnergy = 100;
 
     static shipsTemplate = [
         { img: 'assets/ships/ship_1.png', width: 48, height: 48 },
@@ -69,6 +71,9 @@ class Hero {
                 this.y += (targetY - this.y) * 0.08;
             }
         }
+        this.laserEnergy = Math.min(100, this.laserEnergy + 0.15);
+        this.shieldEnergy = Math.min(100, this.shieldEnergy + 0.05);
+
     }
 
 }

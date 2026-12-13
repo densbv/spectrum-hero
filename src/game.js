@@ -65,8 +65,11 @@ window.addEventListener('keydown', function (event) {
         restartGame();
     }
     if (event.code === 'Space' && !isPaused && !isGameOver) {
-        const bullet = new Bullet(hero.x + hero.size.w / 2 - 2, hero.y);
-        bullets.push(bullet);
+        if (hero.laserEnergy >= 10) {
+            const bullet = new Bullet(hero.x + hero.size.w / 2 - 2, hero.y);
+            bullets.push(bullet);
+            hero.laserEnergy -= 10;
+        }
     }
     if (event.code === 'Digit1') flowSpeed = 2; //(крейсерский ход)
     if (event.code === 'Digit2') flowSpeed = 4; //(ускоренный)
@@ -149,6 +152,24 @@ function draw() {
     ctx.textAlign = 'left';
     ctx.fillText('♥ '.repeat(lives), 30, 45);
 
+    ctx.fillStyle = '#00ff88';
+    ctx.font = '14px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('LASER', 30, 65);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+    ctx.fillRect(90, 56, 100, 10);
+    ctx.fillStyle = '#00ff88';
+    ctx.fillRect(90, 56, hero.laserEnergy, 10);
+
+    ctx.fillStyle = '#00d4ff';
+    ctx.font = '14px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('SHIELD', 30, 85);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+    ctx.fillRect(90, 76, 100, 10);
+    ctx.fillStyle = '#00d4ff';
+    ctx.fillRect(90, 76, hero.shieldEnergy, 10);
+
     if (isGameOver === true) {
         ctx.fillStyle = '#ff4466';
         ctx.font = '32px monospace';
@@ -171,9 +192,12 @@ function update() {
         }
     });
     if (isTouching && !isPaused && !isGameOver && hero.shootCooldown >= 15) {
-        const bullet = new Bullet(hero.x + hero.size.w / 2 - 2, hero.y);
-        bullets.push(bullet);
-        hero.shootCooldown = 0;
+        if (hero.laserEnergy >= 10) {
+            const bullet = new Bullet(hero.x + hero.size.w / 2 - 2, hero.y);
+            bullets.push(bullet);
+            hero.laserEnergy -= 10;
+            hero.shootCooldown = 0;
+        }
     }
     meteors.forEach(meteor => {
         meteor.update(flowSpeed);
@@ -182,9 +206,15 @@ function update() {
                 && hero.x + 6 + hero.size.w - 12 > meteor.x
                 && hero.y < meteor.y + meteor.size.h
                 && hero.y + hero.size.h - 12 > meteor.y) {
-                lives--;
-                meteor.destroyed = true;
-                invulnerableTimer = 120;
+                if (hero.shieldEnergy >= 40) {
+                    hero.shieldEnergy -= 40;
+                    invulnerableTimer = 60;
+                    meteor.destroyed = true;
+                } else {
+                    lives--;
+                    meteor.destroyed = true;
+                    invulnerableTimer = 120;
+                }
             }
         }
     });
@@ -228,6 +258,8 @@ function restartGame() {
     bullets = [];
     targetX = hero.x;
     targetY = hero.y;
+    hero.laserEnergy = 100;
+    hero.shieldEnergy = 100;
 }
 
 function startHeroCoordinates() {
