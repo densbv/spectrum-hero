@@ -1,27 +1,13 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d'); // наша «кисточка»
 
-const shipImg = new Image();
-shipImg.src = 'assets/ships/ship_4.png';
-const speed = 6;
-const heroSize = 48;
-let heroX = 0;
-let heroY = 0;
-const stars = [];
-//const starCount = Math.floor(Math.random() * 81) + 70;
-let flowSpeed = 2;
-
-let isPaused = false;
-let score = 0;
-let lives = 3;
-let invulnerableTimer = 0;
-let isGameOver = false;
+const hero = new Hero();
 
 resizeCanvas();
-heroX = canvas.width / 2 - heroSize / 2;
-heroY = canvas.height - heroSize - 80;
+startHeroCoordinates();
 setTimeout(resizeCanvas, 200);
 
+const stars = [];
 for (let i = 0; i < 50; i++) {
     const star = {};
     star.x = Math.random() * canvas.width;
@@ -31,37 +17,28 @@ for (let i = 0; i < 50; i++) {
     stars.push(star);
 }
 
+let flowSpeed = 2;
+let isPaused = false;
+let score = 0;
+let lives = 3;
+let invulnerableTimer = 0;
+let isGameOver = false;
 let meteors = [];
-
 let spawnTimer = 0;
 let nextSpawn = 90;
-
 let bullets = [];
-
 const keys = {};
 let isTouching = false;
-let shootCooldown = 0;
-let targetX = heroX;
-let targetY = heroY;
+let targetX = hero.x;
+let targetY = hero.y;
+
 canvas.addEventListener('touchstart', function (event) {
     event.preventDefault();
     isTouching = true;
-    flowSpeed = 2;
-    targetX = event.touches[0].clientX - heroSize / 2;
-    targetY = event.touches[0].clientY - heroSize - 30;
+    targetX = event.touches[0].clientX - hero.size.w / 2;
+    targetY = event.touches[0].clientY - hero.size.h - 30;
     if (isTouching && isGameOver) {
-        lives = 3;
-        score = 0;
-        meteors = [];
-        bullets = [];
-        invulnerableTimer = 0;
-        spawnTimer = 0;
-        heroX = canvas.width / 2;
-        heroY = canvas.height - heroSize - 60;
-        targetX = heroX;
-        targetY = heroY;
-        isGameOver = false;
-        flowSpeed = 2;
+        restartGame();
     }
 }, { passive: false });
 canvas.addEventListener('touchend', function (event) {
@@ -70,12 +47,12 @@ canvas.addEventListener('touchend', function (event) {
 canvas.addEventListener('touchmove', function (event) {
     event.preventDefault();
     flowSpeed = 2;
-    targetX = event.touches[0].clientX - heroSize / 2;
-    targetY = event.touches[0].clientY - heroSize - 30;
+    targetX = event.touches[0].clientX - hero.size.w / 2;
+    targetY = event.touches[0].clientY - hero.size.h - 30;
     if (targetX < 0) targetX = 0;
-    if (targetX > canvas.width - heroSize) targetX = canvas.width - heroSize;
+    if (targetX > canvas.width - hero.size.w) targetX = canvas.width - hero.size.w;
     if (targetY < 0) targetY = 0;
-    if (targetY > canvas.height - heroSize) targetY = canvas.height - heroSize;
+    if (targetY > canvas.height - hero.size.h) targetY = canvas.height - hero.size.h;
 }, { passive: false });
 
 
@@ -85,19 +62,10 @@ window.addEventListener('keydown', function (event) {
         isPaused = !isPaused;
     }
     if (isGameOver && event.code === 'KeyR') {
-        lives = 3;
-        score = 0;
-        meteors = [];
-        bullets = [];
-        invulnerableTimer = 0;
-        spawnTimer = 0;
-        heroX = canvas.width / 2;
-        heroY = canvas.height - heroSize - 60;
-        isGameOver = false;
-        flowSpeed = 2;
+        restartGame();
     }
     if (event.code === 'Space' && !isPaused && !isGameOver) {
-        const bullet = new Bullet(heroX + heroSize / 2 - 2, heroY);
+        const bullet = new Bullet(hero.x + hero.size.w / 2 - 2, hero.y);
         bullets.push(bullet);
     }
     if (event.code === 'Digit1') flowSpeed = 2; //(крейсерский ход)
@@ -117,8 +85,8 @@ function resizeCanvas() {
     canvas.width = document.documentElement.clientWidth;
     canvas.height = document.documentElement.clientHeight;
     ctx.imageSmoothingEnabled = false;
-    if (heroX > canvas.width - heroSize) heroX = canvas.width - heroSize;
-    if (heroY > canvas.height - heroSize) heroY = canvas.height - heroSize - 60;
+    if (hero.x > canvas.width - hero.size.w) hero.x = canvas.width - hero.size.w;
+    if (hero.y > canvas.height - hero.size.h) hero.y = canvas.height - hero.size.h - 60;
 }
 
 let lastTime = 0;
@@ -155,15 +123,8 @@ function draw() {
         meteor.draw(ctx);
     });
 
-    // 3. Берём зелёную краску и рисуем героя (40x40 пикселей)
-    ctx.fillStyle = '#00ff88';
-    //ctx.fillRect(heroX, heroY, heroSize, heroSize);
-    //ctx.drawImage(shipImg, heroX, heroY, heroSize, heroSize);
-    if (invulnerableTimer > 0 && Math.floor(invulnerableTimer / 15) % 2 !== 0) {
-        ctx.globalAlpha = 0.3;
-    }
-    ctx.drawImage(shipImg, heroX, heroY, heroSize, heroSize);
-    ctx.globalAlpha = 1;
+    // Draw Hero
+    hero.draw(ctx, invulnerableTimer);
 
     // Draw Bullets
     bullets.forEach(bullet => {
@@ -201,30 +162,7 @@ function draw() {
 }
 
 function update() {
-    if (keys['ArrowLeft']) {
-        heroX -= speed;
-        if (heroX < 0) {
-            heroX = 0;
-        }
-    };
-    if (keys['ArrowRight']) {
-        heroX += speed;
-        if (heroX > canvas.width - heroSize) {
-            heroX = canvas.width - heroSize;
-        }
-    }
-    if (keys['ArrowUp']) {
-        heroY -= speed;
-        if (heroY < 0) {
-            heroY = 0;
-        }
-    }
-    if (keys['ArrowDown']) {
-        heroY += speed;
-        if (heroY > canvas.height - heroSize) {
-            heroY = canvas.height - heroSize;
-        }
-    }
+    hero.update(keys, isTouching, targetX, targetY, canvas);
     stars.forEach(star => {
         star.y += star.speed * flowSpeed;;
         if (star.y > canvas.height) {
@@ -232,27 +170,18 @@ function update() {
             star.x = Math.random() * canvas.width;
         }
     });
-    if (isTouching) {
-        shootCooldown++;
-        if (targetX != heroX) {
-            heroX += (targetX - heroX) * 0.08;
-        }
-        if (targetY != heroY) {
-            heroY += (targetY - heroY) * 0.08;
-        }
-    }
-    if (isTouching && !isPaused && !isGameOver && shootCooldown >= 15) {
-        const bullet = new Bullet(heroX + heroSize / 2 - 2, heroY);
+    if (isTouching && !isPaused && !isGameOver && hero.shootCooldown >= 15) {
+        const bullet = new Bullet(hero.x + hero.size.w / 2 - 2, hero.y);
         bullets.push(bullet);
-        shootCooldown = 0;
+        hero.shootCooldown = 0;
     }
     meteors.forEach(meteor => {
         meteor.update(flowSpeed);
         if (!meteor.destroyed && invulnerableTimer === 0) {
-            if (heroX + 6 < meteor.x + meteor.size.w
-                && heroX + 6 + heroSize - 12 > meteor.x
-                && heroY < meteor.y + meteor.size.h
-                && heroY + heroSize - 12 > meteor.y) {
+            if (hero.x + 6 < meteor.x + meteor.size.w
+                && hero.x + 6 + hero.size.w - 12 > meteor.x
+                && hero.y < meteor.y + meteor.size.h
+                && hero.y + hero.size.h - 12 > meteor.y) {
                 lives--;
                 meteor.destroyed = true;
                 invulnerableTimer = 120;
@@ -284,4 +213,24 @@ function update() {
 
     if (invulnerableTimer > 0) invulnerableTimer--;
     if (lives <= 0) { isGameOver = true; }
+}
+
+function restartGame() {
+    startHeroCoordinates();
+    flowSpeed = 2;
+    isPaused = false;
+    score = 0;
+    lives = 3;
+    invulnerableTimer = 0;
+    isGameOver = false;
+    meteors = [];
+    spawnTimer = 0;
+    bullets = [];
+    targetX = hero.x;
+    targetY = hero.y;
+}
+
+function startHeroCoordinates() {
+    hero.x = canvas.width / 2 - hero.size.w / 2;
+    hero.y = canvas.height - hero.size.h - 80;
 }
