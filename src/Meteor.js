@@ -8,6 +8,7 @@ class Meteor {
     x = 0;
     y = 0;
     destroyed = false;
+    type = '';
 
     static templates = [
         { type: 'big', img: 'assets/meteors/meteorGrey_big1.png', width: 101, height: 84 },
@@ -26,6 +27,7 @@ class Meteor {
         img.src = template.img;
 
         this.img = img;
+        this.type = template.type;
         this.size = { w: template.width, h: template.height };
         this.speed = template.type === "med" ? 2 : 1.5;
         this.x = Math.random() * (canvas.width - template.width);

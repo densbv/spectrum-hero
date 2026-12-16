@@ -24,6 +24,7 @@ let lives = 3;
 let invulnerableTimer = 0;
 let isGameOver = false;
 let meteors = [];
+let crystals = [];
 let spawnTimer = 0;
 let nextSpawn = 90;
 let bullets = [];
@@ -31,6 +32,10 @@ const keys = {};
 let isTouching = false;
 let targetX = hero.x;
 let targetY = hero.y;
+const laserImg = new Image();
+laserImg.src = 'assets/icons/laserGreen14.png';
+const armorImg = new Image();
+armorImg.src = 'assets/icons/armor_icon.png';
 
 canvas.addEventListener('touchstart', function (event) {
     event.preventDefault();
@@ -39,6 +44,13 @@ canvas.addEventListener('touchstart', function (event) {
     targetY = event.touches[0].clientY - hero.size.h - 30;
     if (isTouching && isGameOver) {
         restartGame();
+    }
+    if (isTouching && !isPaused && !isGameOver) {
+        if (hero.laserEnergy >= 5) {
+            const bullet = new Bullet(hero.x + hero.size.w / 2 - 2, hero.y);
+            bullets.push(bullet);
+            hero.laserEnergy -= 5;
+        }
     }
 }, { passive: false });
 canvas.addEventListener('touchend', function (event) {
@@ -65,10 +77,10 @@ window.addEventListener('keydown', function (event) {
         restartGame();
     }
     if (event.code === 'Space' && !isPaused && !isGameOver) {
-        if (hero.laserEnergy >= 10) {
+        if (hero.laserEnergy >= 5) {
             const bullet = new Bullet(hero.x + hero.size.w / 2 - 2, hero.y);
             bullets.push(bullet);
-            hero.laserEnergy -= 10;
+            hero.laserEnergy -= 5;
         }
     }
     if (event.code === 'Digit1') flowSpeed = 2; //(крейсерский ход)
@@ -121,10 +133,16 @@ function draw() {
     });
     ctx.shadowBlur = 0;
 
+    // Draw Crystals
+    crystals.forEach(crystal => {
+        crystal.draw(ctx);
+    });
+
     // Draw Meteors
     meteors.forEach(meteor => {
         meteor.draw(ctx);
     });
+
 
     // Draw Hero
     hero.draw(ctx, invulnerableTimer);
@@ -155,20 +173,20 @@ function draw() {
     ctx.fillStyle = '#00ff88';
     ctx.font = '14px monospace';
     ctx.textAlign = 'left';
-    ctx.fillText('LASER', 30, 65);
+    ctx.drawImage(laserImg, 30, 55, 14, 14);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
-    ctx.fillRect(90, 56, 100, 10);
+    ctx.fillRect(50, 56, 100, 10);
     ctx.fillStyle = '#00ff88';
-    ctx.fillRect(90, 56, hero.laserEnergy, 10);
+    ctx.fillRect(50, 56, hero.laserEnergy, 10);
 
     ctx.fillStyle = '#00d4ff';
     ctx.font = '14px monospace';
     ctx.textAlign = 'left';
-    ctx.fillText('SHIELD', 30, 85);
+    ctx.drawImage(armorImg, 30, 75, 14, 14);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
-    ctx.fillRect(90, 76, 100, 10);
+    ctx.fillRect(50, 76, 100, 10);
     ctx.fillStyle = '#00d4ff';
-    ctx.fillRect(90, 76, hero.shieldEnergy, 10);
+    ctx.fillRect(50, 76, hero.armorEnergy, 10);
 
     if (isGameOver === true) {
         ctx.fillStyle = '#ff4466';
@@ -191,14 +209,7 @@ function update() {
             star.x = Math.random() * canvas.width;
         }
     });
-    if (isTouching && !isPaused && !isGameOver && hero.shootCooldown >= 15) {
-        if (hero.laserEnergy >= 10) {
-            const bullet = new Bullet(hero.x + hero.size.w / 2 - 2, hero.y);
-            bullets.push(bullet);
-            hero.laserEnergy -= 10;
-            hero.shootCooldown = 0;
-        }
-    }
+
     meteors.forEach(meteor => {
         meteor.update(flowSpeed);
         if (!meteor.destroyed && invulnerableTimer === 0) {
@@ -206,8 +217,8 @@ function update() {
                 && hero.x + 6 + hero.size.w - 12 > meteor.x
                 && hero.y < meteor.y + meteor.size.h
                 && hero.y + hero.size.h - 12 > meteor.y) {
-                if (hero.shieldEnergy >= 40) {
-                    hero.shieldEnergy -= 40;
+                if (hero.armorEnergy >= 40) {
+                    hero.armorEnergy -= 40;
                     invulnerableTimer = 60;
                     meteor.destroyed = true;
                 } else {
@@ -219,9 +230,27 @@ function update() {
         }
     });
 
+    crystals.forEach(crystal => {
+        crystal.update(flowSpeed);
+        if (!crystal.destroyed) {
+            if (hero.x + 6 < crystal.x + crystal.size.w
+                && hero.x + 6 + hero.size.w - 12 > crystal.x
+                && hero.y < crystal.y + crystal.size.h
+                && hero.y + hero.size.h - 12 > crystal.y) {
+                hero.laserEnergy = Math.min(100, hero.laserEnergy + 20);
+                crystal.destroyed = true;
+            }
+        }
+    });
+
     spawnTimer += flowSpeed;
     if (spawnTimer >= nextSpawn) {
-        meteors.push(new Meteor(canvas));
+        const meteor = new Meteor(canvas);
+        meteors.push(meteor);
+        if (meteor.type === "big" && Math.random() < 0.3) {
+            crystals.push(new Crystal(meteor.x + meteor.size.w / 2 - 12,
+                meteor.y + meteor.size.h / 2 - 24, meteor.speed));
+        }
         spawnTimer = 0;
         nextSpawn = Math.floor(Math.random() * 120) + 120;
     }
@@ -240,6 +269,7 @@ function update() {
     });
     bullets = bullets.filter(b => b.y + b.height > 0);
     meteors = meteors.filter(m => m.y < canvas.height && !m.destroyed);
+    crystals = crystals.filter(c => c.y < canvas.height && !c.destroyed);
 
     if (invulnerableTimer > 0) invulnerableTimer--;
     if (lives <= 0) { isGameOver = true; }
@@ -254,12 +284,13 @@ function restartGame() {
     invulnerableTimer = 0;
     isGameOver = false;
     meteors = [];
+    crystals = [];
     spawnTimer = 0;
     bullets = [];
     targetX = hero.x;
     targetY = hero.y;
     hero.laserEnergy = 100;
-    hero.shieldEnergy = 100;
+    hero.armorEnergy = 100;
 }
 
 function startHeroCoordinates() {
