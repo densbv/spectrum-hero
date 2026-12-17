@@ -3,10 +3,12 @@ const ctx = canvas.getContext('2d'); // наша «кисточка»
 
 const hero = new Hero();
 
+
 resizeCanvas();
 startHeroCoordinates();
 setTimeout(resizeCanvas, 200);
 
+//Initial stars
 const stars = [];
 for (let i = 0; i < 50; i++) {
     const star = {};
@@ -17,6 +19,7 @@ for (let i = 0; i < 50; i++) {
     stars.push(star);
 }
 
+//Setup
 let flowSpeed = 2;
 let isPaused = false;
 let score = 0;
@@ -37,6 +40,16 @@ laserImg.src = 'assets/icons/laserGreen14.png';
 const armorImg = new Image();
 armorImg.src = 'assets/icons/armor_icon.png';
 
+let enemy = null;
+let enemySpawnTimer = 0;
+let enemyNextSpawn = 120;
+let enemyX = canvas.width / 2 - hero.size.w / 2;
+let enemyY = -100;
+let startPosEnemyX = canvas.width / 2 - hero.size.w / 2;
+let startPosEnemyY = 100;
+
+
+//Events
 canvas.addEventListener('touchstart', function (event) {
     event.preventDefault();
     isTouching = true;
@@ -85,7 +98,7 @@ window.addEventListener('keydown', function (event) {
     }
     if (event.code === 'Digit1') flowSpeed = 2; //(крейсерский ход)
     if (event.code === 'Digit2') flowSpeed = 4; //(ускоренный)
-    if (event.code === 'Digit3') flowSpeed = 6; //(гиперпрыжок / форсаж!)
+    if (event.code === 'Digit3') flowSpeed = 6; //( форсаж!)
 });
 
 window.addEventListener('keyup', function (event) {
@@ -147,6 +160,11 @@ function draw() {
     // Draw Hero
     hero.draw(ctx, invulnerableTimer);
 
+    if(enemy){
+        enemy.draw(ctx);
+    }
+    
+
     // Draw Bullets
     bullets.forEach(bullet => {
         bullet.draw(ctx);
@@ -160,7 +178,7 @@ function draw() {
     }
 
     const formattedScore = String(score).padStart(6, '0');
-    ctx.fillStyle = '#00ff88';
+    ctx.fillStyle = '#fff';
     ctx.font = '24px monospace';
     ctx.textAlign = 'right';
     ctx.fillText(formattedScore, canvas.width - 30, 45);
@@ -245,7 +263,7 @@ function update() {
 
     spawnTimer += flowSpeed;
     if (spawnTimer >= nextSpawn) {
-        const meteor = new Meteor(canvas);
+        const meteor = new Meteor(canvas, enemy);
         meteors.push(meteor);
         if (meteor.type === "big" && Math.random() < 0.3) {
             crystals.push(new Crystal(meteor.x + meteor.size.w / 2 - 12,
@@ -253,6 +271,18 @@ function update() {
         }
         spawnTimer = 0;
         nextSpawn = Math.floor(Math.random() * 120) + 120;
+    }
+    if(enemy === null) enemySpawnTimer++;
+    if (enemySpawnTimer >= enemyNextSpawn) {
+        enemy = new Enemy();
+        enemy.x = enemyX;
+        enemy.y = enemyY;
+        enemy.destroyed = false;
+        enemySpawnTimer = 0;
+        enemyNextSpawn = Math.floor(Math.random() * 240) + 240;
+    } 
+    if(enemy){
+        if(enemy.y < startPosEnemyY) enemy.y += enemy.speed;
     }
     bullets.forEach(bullet => {
         bullet.update();
@@ -291,6 +321,8 @@ function restartGame() {
     targetY = hero.y;
     hero.laserEnergy = 100;
     hero.armorEnergy = 100;
+    enemy = null;
+    enemySpawnTimer = 0;
 }
 
 function startHeroCoordinates() {
