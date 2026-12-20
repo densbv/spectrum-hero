@@ -1,4 +1,6 @@
-/** Represents a laser projectile fired by the player. */
+/** 
+ * Represents a laser projectile fired by the player. 
+ */
 
 class Bullet {
 
@@ -25,11 +27,12 @@ class Bullet {
         if (this.directionY === 1) {
             ctx.shadowColor = '#00ff88';
             ctx.fillStyle = '#00ff88';
+            ctx.fillRect(this.x, this.y, this.width, this.height);
         } else {
             ctx.shadowColor = '#ff0000';
             ctx.fillStyle = '#ff0000';
+            ctx.fillRect(this.x, this.y, this.width + 2, this.height + 4);
         }
-        ctx.fillRect(this.x, this.y, this.width, this.height);
         ctx.shadowBlur = 0;
     }
 

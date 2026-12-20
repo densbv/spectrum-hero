@@ -1,11 +1,13 @@
-/** Game character class */
+/** 
+ * Game character class 
+ */
 
 class Enemy {
 
     img = '';
     size = {};
     speed = 2;
-    enterSpeed = 3;
+    enterSpeed = 6;
     speedY = 0.8
     x = 0;
     y = 0;
@@ -66,7 +68,12 @@ class Enemy {
             if (this.y > 200) this.directionY = -1;
             if (this.y <= 100) this.directionY = 1;
         }
-
+        this.life = Math.min(100, this.life + 0.025);
     }
 
+    damage() {
+        this.life -= 10;
+        this.hitTimer = 6;
+        
+    }
 }

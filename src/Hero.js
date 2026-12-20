@@ -1,4 +1,6 @@
-/** Game character class */
+/** Game 
+ * character class 
+ */
 
 class Hero {
 
@@ -9,6 +11,10 @@ class Hero {
     y = 0;
     laserEnergy = 100;
     armorEnergy = 100;
+    shootCooldown = 0;
+    invulnerableTimer = 0;
+    lives = 3;
+
 
     static shipsTemplate = [
         { img: 'assets/ships/ship_1.png', width: 48, height: 48 },
@@ -28,8 +34,8 @@ class Hero {
         this.size = { w: shipTemplate.width, h: shipTemplate.height };
     }
 
-    draw(ctx, invulnerableTimer) {
-        if (invulnerableTimer > 0 && Math.floor(invulnerableTimer / 15) % 2 !== 0) {
+    draw(ctx) {
+        if (this.invulnerableTimer > 0 && Math.floor(this.invulnerableTimer / 15) % 2 !== 0) {
             ctx.globalAlpha = 0.3;
         }
         ctx.drawImage(this.img, this.x, this.y, this.size.w, this.size.h);
@@ -71,7 +77,29 @@ class Hero {
         }
         this.laserEnergy = Math.min(100, this.laserEnergy + 0.1);
         this.armorEnergy = Math.min(100, this.armorEnergy + 0.025);
+    }
 
+    damage() {
+        if (this.armorEnergy >= 40) {
+            this.armorEnergy -= 40;
+            this.invulnerableTimer = 60;
+        } else {
+            this.armorEnergy = 0;
+            this.lives--;
+            this.invulnerableTimer = 120;
+        }
+    }
+
+    startCoordinates(canvas) {
+        this.x = canvas.width / 2 - this.size.w / 2;
+        this.y = canvas.height - this.size.h - 80;
+    }
+
+    reset(){
+        this.lives = 3;
+        this.invulnerableTimer = 0;
+        this.laserEnergy = 100;
+        this.armorEnergy = 100;
     }
 
 }

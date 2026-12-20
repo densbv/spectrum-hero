@@ -1,4 +1,6 @@
-/** A depiction of crystals on canvas */
+/** 
+ * A depiction of crystals on canvas 
+ */
 
 class Crystal {
     img = '';
