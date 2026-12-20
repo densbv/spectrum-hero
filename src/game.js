@@ -43,10 +43,6 @@ armorImg.src = 'assets/icons/armor_icon.png';
 let enemy = null;
 let enemySpawnTimer = 0;
 let enemyNextSpawn = 120;
-let enemyX = canvas.width / 2 - hero.size.w / 2;
-let enemyY = -100;
-let startPosEnemyX = canvas.width / 2 - hero.size.w / 2;
-let startPosEnemyY = 100;
 
 
 //Events
@@ -160,10 +156,10 @@ function draw() {
     // Draw Hero
     hero.draw(ctx, invulnerableTimer);
 
-    if(enemy){
+    if (enemy) {
         enemy.draw(ctx);
     }
-    
+
 
     // Draw Bullets
     bullets.forEach(bullet => {
@@ -230,11 +226,13 @@ function update() {
 
     meteors.forEach(meteor => {
         meteor.update(flowSpeed);
+        if (!meteor.destroyed && enemy) {
+            if (isCollidingShip(enemy, meteor)) {
+                meteor.destroyed = true;
+            }
+        }
         if (!meteor.destroyed && invulnerableTimer === 0) {
-            if (hero.x + 6 < meteor.x + meteor.size.w
-                && hero.x + 6 + hero.size.w - 12 > meteor.x
-                && hero.y < meteor.y + meteor.size.h
-                && hero.y + hero.size.h - 12 > meteor.y) {
+            if (isCollidingShip(hero, meteor)) {
                 if (hero.armorEnergy >= 40) {
                     hero.armorEnergy -= 40;
                     invulnerableTimer = 60;
@@ -251,10 +249,7 @@ function update() {
     crystals.forEach(crystal => {
         crystal.update(flowSpeed);
         if (!crystal.destroyed) {
-            if (hero.x + 6 < crystal.x + crystal.size.w
-                && hero.x + 6 + hero.size.w - 12 > crystal.x
-                && hero.y < crystal.y + crystal.size.h
-                && hero.y + hero.size.h - 12 > crystal.y) {
+            if (isCollidingShip(hero, crystal)) {
                 hero.laserEnergy = Math.min(100, hero.laserEnergy + 20);
                 crystal.destroyed = true;
             }
@@ -272,25 +267,22 @@ function update() {
         spawnTimer = 0;
         nextSpawn = Math.floor(Math.random() * 120) + 120;
     }
-    if(enemy === null) enemySpawnTimer++;
+    if (enemy === null) enemySpawnTimer++;
     if (enemySpawnTimer >= enemyNextSpawn) {
         enemy = new Enemy();
-        enemy.x = enemyX;
-        enemy.y = enemyY;
+        enemy.x = canvas.width / 2 - enemy.size.w / 2;
+        enemy.y = -100;
         enemy.destroyed = false;
         enemySpawnTimer = 0;
         enemyNextSpawn = Math.floor(Math.random() * 240) + 240;
-    } 
-    if(enemy){
-        if(enemy.y < startPosEnemyY) enemy.y += enemy.speed;
+    }
+    if (enemy) {
+        enemy.update(canvas);
     }
     bullets.forEach(bullet => {
         bullet.update();
         meteors.forEach(meteor => {
-            if (bullet.x < meteor.x + meteor.size.w
-                && bullet.x + bullet.width > meteor.x
-                && bullet.y < meteor.y + meteor.size.h
-                && bullet.y + bullet.height > meteor.y) {
+            if (isCollidingBullet(bullet, meteor)) {
                 bullet.y = -100; // буллет хит, удаление пули
                 meteor.destroyed = true;
                 score += 10;
@@ -328,4 +320,18 @@ function restartGame() {
 function startHeroCoordinates() {
     hero.x = canvas.width / 2 - hero.size.w / 2;
     hero.y = canvas.height - hero.size.h - 80;
+}
+
+function isCollidingBullet(bullet, object) {
+    return bullet.x < object.x + object.size.w
+        && bullet.x + bullet.width > object.x
+        && bullet.y < object.y + object.size.h
+        && bullet.y + bullet.height > object.y ? true : false;
+}
+
+function isCollidingShip(ship, object) {
+    return ship.x + 6 < object.x + object.size.w
+        && ship.x + 6 + ship.size.w - 12 > object.x
+        && ship.y < object.y + object.size.h
+        && ship.y + ship.size.h - 12 > object.y ? true : false;
 }
