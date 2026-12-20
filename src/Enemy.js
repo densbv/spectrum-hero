@@ -14,6 +14,8 @@ class Enemy {
     destroyed = true;
     direction = 1; //(1 — летит вправо, -1 — летит влево).
     directionY = 1;
+    shootCooldown = 0;
+    hitTimer = 0;
 
     static shipsTemplate = [
         { img: 'assets/enemys/3.png', width: 94, height: 128 },
@@ -30,15 +32,24 @@ class Enemy {
     }
 
     draw(ctx) {
+        if (this.hitTimer > 0) {
+            ctx.globalAlpha = 0.4;
+        }
         ctx.save();
         ctx.translate(this.x + this.size.w / 2, this.y + this.size.h / 2);
         ctx.rotate(Math.PI);
         ctx.drawImage(this.img, -this.size.w / 2, -this.size.h / 2, this.size.w, this.size.h);
         ctx.restore();
         ctx.globalAlpha = 1;
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.fillRect(this.x - 2, this.y - 20, 100, 10);
+        ctx.fillStyle = '#f50909';
+        ctx.fillRect(this.x - 2.5, this.y - 20, this.life, 10);
     }
 
     update(canvas) {
+        if (this.hitTimer > 0) this.hitTimer--;
         if (this.y < 100) {
             this.y += this.enterSpeed;
         } else {
@@ -52,8 +63,8 @@ class Enemy {
                 this.direction = 1;
             }
             this.y += this.speedY * this.directionY;
-            if(this.y > 200) this.directionY = -1;
-            if(this.y <= 100) this.directionY = 1; 
+            if (this.y > 200) this.directionY = -1;
+            if (this.y <= 100) this.directionY = 1;
         }
 
     }

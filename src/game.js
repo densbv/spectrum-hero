@@ -43,6 +43,7 @@ armorImg.src = 'assets/icons/armor_icon.png';
 let enemy = null;
 let enemySpawnTimer = 0;
 let enemyNextSpawn = 120;
+let bulletsEnemy = [];
 
 
 //Events
@@ -158,6 +159,10 @@ function draw() {
 
     if (enemy) {
         enemy.draw(ctx);
+        bulletsEnemy.forEach(bulletEnemy => {
+            bulletEnemy.draw(ctx);
+        });
+
     }
 
 
@@ -278,7 +283,36 @@ function update() {
     }
     if (enemy) {
         enemy.update(canvas);
+        enemy.shootCooldown++;
+        if (enemy.shootCooldown >= 60) {
+            const bulletEnemy = new Bullet(enemy.x + enemy.size.w / 2 - 2, enemy.y + enemy.size.h / 2 + 30);
+            bulletEnemy.directionY = -1;
+            bulletEnemy.speed = 10;
+            bulletsEnemy.push(bulletEnemy);
+            enemy.shootCooldown = 0;
+        }
+
     }
+    bulletsEnemy.forEach(bulletEnemy => {
+        bulletEnemy.update();
+        meteors.forEach(meteor => {
+            if (isCollidingBullet(bulletEnemy, meteor)) {
+                bulletEnemy.y = canvas.height + 100; // буллет хит, удаление пули
+                meteor.destroyed = true;
+            }
+        });
+        if (isCollidingBullet(bulletEnemy, hero) && invulnerableTimer === 0) {
+            bulletEnemy.y = canvas.height + 100; // буллет хит, удаление пули
+            if (hero.armorEnergy >= 40) {
+                hero.armorEnergy -= 40;
+                invulnerableTimer = 60;
+            } else {
+                lives--;
+                invulnerableTimer = 120;
+            }
+        }
+    });
+    bulletsEnemy = bulletsEnemy.filter(b => b.y < canvas.height);
     bullets.forEach(bullet => {
         bullet.update();
         meteors.forEach(meteor => {
@@ -288,6 +322,16 @@ function update() {
                 score += 10;
             }
         });
+        if (enemy && isCollidingBullet(bullet, enemy)) {
+            bullet.y = -100; // буллет хит, удаление пули
+            enemy.life -= 10;
+            enemy.hitTimer = 6;
+            if (enemy.life <= 0) {
+                score += 100;
+                enemy = null;
+                enemySpawnTimer = 0;
+            }
+        }
     });
     bullets = bullets.filter(b => b.y + b.height > 0);
     meteors = meteors.filter(m => m.y < canvas.height && !m.destroyed);
@@ -315,6 +359,7 @@ function restartGame() {
     hero.armorEnergy = 100;
     enemy = null;
     enemySpawnTimer = 0;
+    bulletsEnemy = [];
 }
 
 function startHeroCoordinates() {
