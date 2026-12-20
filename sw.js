@@ -1,4 +1,4 @@
-const CACHE_NAME = "spectrum-hero-v15";
+const CACHE_NAME = "spectrum-hero-v16";
 const ASSETS = [
   "/spectrum-hero/",
   "/spectrum-hero/index.html",

@@ -72,8 +72,7 @@ class Enemy {
     }
 
     damage() {
-        this.life -= 10;
+        this.life -= 3.5;
         this.hitTimer = 6;
-        
     }
 }
