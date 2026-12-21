@@ -102,6 +102,7 @@ class Hero {
         this.laserEnergy = 100;
         this.armorEnergy = 100;
         this.y = canvas.height - this.size.h - 80;
+        this.x = canvas.width / 2 - this.size.w / 2;
     }
 
 }

@@ -291,7 +291,7 @@ class Game {
 
     reset(hero, canvas) {
         hero.reset(canvas);
-        hero.startCoordinates(canvas);
+        //hero.startCoordinates(canvas);
         this.flowSpeed = 2;
         this.isPaused = false;
         this.score = 0;
