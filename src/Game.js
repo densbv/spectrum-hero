@@ -60,6 +60,11 @@ class Game {
                 ctx.font = '18px monospace';
                 ctx.fillText('Press Enter or touch to start', canvas.width / 2, canvas.height / 2 + 30);
 
+                ctx.fillStyle = '#00ff88';
+                ctx.font = 'bold 36px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Spectrum Hero', canvas.width / 2, 225);
+
                 hero.draw(ctx);
                 break;
             case "intro":
@@ -116,7 +121,7 @@ class Game {
             case "start":
                 //hero.update(this.keys, this.isTouching, this.targetX, this.targetY, canvas);//Updating the hero's state
                 starfield.update(this.flowSpeed, canvas);//Updating the state of the starry sky    
-                
+
                 const targetY = canvas.height - hero.size.h - 225;
                 if (hero.y > targetY) {
                     hero.y -= hero.speed;
