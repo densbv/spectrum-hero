@@ -96,7 +96,7 @@ class Hero {
         this.y = canvas.height + 100;
     }
 
-    reset(){
+    reset(canvas){
         this.lives = 3;
         this.invulnerableTimer = 0;
         this.laserEnergy = 100;

@@ -290,7 +290,7 @@ class Game {
     }
 
     reset(hero, canvas) {
-        hero.reset();
+        hero.reset(canvas);
         hero.startCoordinates(canvas);
         this.flowSpeed = 2;
         this.isPaused = false;
