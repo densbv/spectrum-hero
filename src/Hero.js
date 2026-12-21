@@ -101,6 +101,7 @@ class Hero {
         this.invulnerableTimer = 0;
         this.laserEnergy = 100;
         this.armorEnergy = 100;
+        this.y = canvas.height - this.size.h - 80;
     }
 
 }
