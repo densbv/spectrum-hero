@@ -92,7 +92,8 @@ class Hero {
 
     startCoordinates(canvas) {
         this.x = canvas.width / 2 - this.size.w / 2;
-        this.y = canvas.height - this.size.h - 80;
+        //this.y = canvas.height - this.size.h - 80;
+        this.y = canvas.height + 100;
     }
 
     reset(){

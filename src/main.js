@@ -25,6 +25,11 @@
         if (game.isTouching && game.isGameOver) {
             game.reset(hero, canvas);
         }
+        if (game.isTouching && game.currentState === 'start') {
+            game.currentState = game.states[2];
+            game.stage = 1;
+            game.stageBannerTimer = 120;
+        }
     }, { passive: false });
     canvas.addEventListener('touchend', function () {
         game.isTouching = false;
@@ -58,6 +63,11 @@
         if (event.code === 'Digit1') game.flowSpeed = 2; //(cruising speed)
         if (event.code === 'Digit2') game.flowSpeed = 4; //(accelerated)
         if (event.code === 'Digit3') game.flowSpeed = 6; //(full throttle!)
+        if (event.code === 'Enter' && game.currentState === 'start') {
+            game.currentState = game.states[2];
+            game.stage = 1;
+            game.stageBannerTimer = 120;
+        }
     });
 
     window.addEventListener('keyup', function (event) {
@@ -85,7 +95,7 @@
         const deltaTime = timestamp - lastTime;
         if (deltaTime >= frameInterval) {
             lastTime = timestamp - (deltaTime % frameInterval);
-            if (!game.isPaused && !game.isGameOver) 
+            if (!game.isPaused && !game.isGameOver)
                 game.update(canvas, hero, starfield); // 1. Calculated the new coordinates
             game.draw(ctx, canvas, starfield, hud, hero);   // 2. Drawing
         }
