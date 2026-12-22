@@ -25,7 +25,7 @@ class Enemy {
         { img: 'assets/enemys/2B.png', width: 91, height: 135, color: '#edf509' },
         { img: 'assets/enemys/3B.png', width: 91, height: 124, color: '#f5d209' },
         { img: 'assets/enemys/4B.png', width: 91, height: 130, color: '#00eaff' },
-        { img: 'assets/enemys/6.png', width: 120, height: 72, color: '#0091ff' },
+        { img: 'assets/enemys/6.png', width: 120, height: 72, color: '#f50909' },
         { img: 'assets/enemys/8B.png', width: 91, height: 116, color: '#dd00ff' },
     ];
 
@@ -51,10 +51,12 @@ class Enemy {
         ctx.restore();
         ctx.globalAlpha = 1;
 
+        const barX = this.x + this.size.w / 2 - 50;
+
         ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
-        ctx.fillRect(this.x - 2, this.y - 20, 100, 10);
-        ctx.fillStyle = '#f50909';
-        ctx.fillRect(this.x - 2.5, this.y - 20, this.life, 10);
+        ctx.fillRect(barX, this.y - 20, 100, 10);
+        ctx.fillStyle = this.color;
+        ctx.fillRect(barX, this.y - 20, this.life, 10);
     }
 
     update(canvas) {
