@@ -17,7 +17,6 @@ const ASSETS = [
   "/spectrum-hero/assets/icons/icon-512.png",
   "/spectrum-hero/assets/icons/icon-192.png",
   "/spectrum-hero/assets/crystals/crystal-green3.png",
-  "/spectrum-hero/assets/enemys/3.png",
   "/spectrum-hero/assets/icons/laserGreen14.png",
   "/spectrum-hero/assets/icons/armor_icon.png",
   "/spectrum-hero/assets/meteors/meteorGrey_big1.png",
