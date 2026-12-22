@@ -135,10 +135,10 @@ class Game {
                 const targetY2 = canvas.height - hero.size.h - 225;
                 if (this.introTimer > 0) {
                     this.introTimer--;
-                    if (this.introTimer >= 258 && hero.y > targetY1 ) {
+                    if (this.introTimer >= 258 && hero.y > targetY1) {
                         hero.y -= hero.speed;
                         this.targetY = hero.y;
-                    }else if (this.introTimer <= 42 && hero.y < targetY2 ) {
+                    } else if (this.introTimer <= 42 && hero.y < targetY2) {
                         hero.y += hero.speed;
                         this.targetY = hero.y;
                     }
@@ -209,7 +209,7 @@ class Game {
                 // Spawn Enemy 
                 if (this.enemy === null) this.enemySpawnTimer++;
                 if (this.enemySpawnTimer >= this.enemyNextSpawn) {
-                    this.enemy = new Enemy();
+                    this.enemy = new Enemy(this.stage);
                     this.enemy.x = Math.random() * (canvas.width - this.enemy.size.w);
                     this.enemy.y = -100;
                     this.enemy.destroyed = false;
@@ -226,6 +226,7 @@ class Game {
                             this.enemy.y + this.enemy.size.h / 2 + 30);
                         bulletEnemy.directionY = -1;
                         bulletEnemy.speed = 12;
+                        bulletEnemy.color = this.enemy.color;
                         this.bulletsEnemy.push(bulletEnemy);
                         this.enemy.shootCooldown = 0;
                     }

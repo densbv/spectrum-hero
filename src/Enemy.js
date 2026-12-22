@@ -18,17 +18,24 @@ class Enemy {
     directionY = 1;
     shootCooldown = 0;
     hitTimer = 0;
+    color = '';
 
     static shipsTemplate = [
-        { img: 'assets/enemys/3.png', width: 94, height: 128 },
+        { img: 'assets/enemys/1.png', width: 91, height: 99, color: '#f50909' },
+        { img: 'assets/enemys/2B.png', width: 91, height: 135, color: '#edf509' },
+        { img: 'assets/enemys/3B.png', width: 91, height: 124, color: '#f5d209' },
+        { img: 'assets/enemys/4B.png', width: 91, height: 130, color: '#00eaff' },
+        { img: 'assets/enemys/6.png', width: 120, height: 72, color: '#0091ff' },
+        { img: 'assets/enemys/8B.png', width: 91, height: 116, color: '#dd00ff' },
     ];
 
-    constructor() {
+    constructor(stage) {
         // 1. Create Enemy image
-        const shipTemplate = Enemy.shipsTemplate[0];
+        const shipTemplate = Enemy.shipsTemplate[Math.min(stage - 1, Enemy.shipsTemplate.length - 1)];
         const img = new Image();
         img.src = shipTemplate.img;
         this.img = img;
+        this.color = shipTemplate.color;
         this.size = { w: shipTemplate.width, h: shipTemplate.height };
         this.direction = Math.random() < 0.5 ? 1 : -1;
     }

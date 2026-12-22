@@ -10,6 +10,7 @@ class Bullet {
     height = 16;
     speed = 16;
     directionY = 1;
+    color = '#ff0000';
 
     constructor(x, y) {
         this.x = x;
@@ -29,8 +30,8 @@ class Bullet {
             ctx.fillStyle = '#00ff88';
             ctx.fillRect(this.x, this.y, this.width, this.height);
         } else { 
-            ctx.shadowColor = '#ff0000'; // Enemy Bullet
-            ctx.fillStyle = '#ff0000';
+            ctx.shadowColor = this.color; // Enemy Bullet
+            ctx.fillStyle = this.color;
             ctx.fillRect(this.x, this.y, this.width + 2, this.height + 4);
         }
         ctx.shadowBlur = 0;

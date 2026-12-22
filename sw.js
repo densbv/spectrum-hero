@@ -1,4 +1,4 @@
-const CACHE_NAME = "spectrum-hero-v22";
+const CACHE_NAME = "spectrum-hero-v23";
 const ASSETS = [
   "/spectrum-hero/",
   "/spectrum-hero/index.html",
@@ -25,7 +25,15 @@ const ASSETS = [
   "/spectrum-hero/assets/meteors/meteorGrey_big3.png",
   "/spectrum-hero/assets/meteors/meteorGrey_big4.png",
   "/spectrum-hero/assets/meteors/meteorGrey_med1.png",
-  "/spectrum-hero/assets/meteors/meteorGrey_med2.png"
+  "/spectrum-hero/assets/meteors/meteorGrey_med2.png",
+  "/spectrum-hero/assets/enemys/1.png",
+  "/spectrum-hero/assets/enemys/2B.png",
+  "/spectrum-hero/assets/enemys/3B.png",
+  "/spectrum-hero/assets/enemys/4B.png",
+  "/spectrum-hero/assets/enemys/6.png",
+  "/spectrum-hero/assets/enemys/8B.png",
+  "/spectrum-hero/assets/icons/laserGreen15.png",
+
 ];
 
 self.addEventListener("install", event => {
