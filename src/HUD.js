@@ -6,15 +6,18 @@ class Hud {
 
     laserImg = '';
     armorImg = '';
+    fireButtonImg = '';
 
     constructor() {
         this.laserImg = new Image();
         this.laserImg.src = 'assets/icons/laserGreen14.png';
         this.armorImg = new Image();
         this.armorImg.src = 'assets/icons/armor_icon.png';
+        this.fireButtonImg = new Image();
+        this.fireButtonImg.src = 'assets/icons/laserGreen15.png';
     }
 
-    draw(ctx, canvas, score, hero ,isPaused, isGameOver) {
+    draw(ctx, canvas, score, hero, isPaused, isGameOver, isTouchFire) {
         //PAUSED
         if (isPaused) {
             ctx.fillStyle = 'white';
@@ -22,6 +25,18 @@ class Hud {
             ctx.textAlign = 'center';
             ctx.fillText('PAUSED', canvas.width / 2, canvas.height / 2);
         }
+        //FIRE BUTTON
+        const btnX = canvas.width - 65;
+        const btnY = canvas.height - 65;
+
+        ctx.beginPath();
+        ctx.arc(btnX, btnY, 36, 0, Math.PI * 2);
+        ctx.fillStyle = isTouchFire ? 'rgba(0, 255, 136, 0.35)' : 'rgba(0, 255, 136, 0.12)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0, 255, 136, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.drawImage(this.fireButtonImg, btnX - 36 / 2, btnY - 34 / 2, 36, 34);
         //SCORE
         const formattedScore = String(score).padStart(6, '0');
         ctx.fillStyle = '#fff';

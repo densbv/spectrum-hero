@@ -26,22 +26,29 @@
             game.reset(hero, canvas);
         }
         if (game.isTouching && game.currentState === 'start') {
-            game.currentState = game.states[2];
-            game.stage = 1;
-            game.stageBannerTimer = 120;
+            game.currentState = game.states[1];
+            game.introTimer = 300;
+            game.flowSpeed = 6;
+        }
+        if(event.touches.length >= 2){
+            game.isTouchFire = true;
         }
     }, { passive: false });
-    canvas.addEventListener('touchend', function () {
-        game.isTouching = false;
+    canvas.addEventListener('touchend', function (event) {
+        game.isTouching = event.touches.length > 0;
+        game.isTouchFire = event.touches.length >= 2;
     });
     canvas.addEventListener('touchmove', function (event) {
         event.preventDefault();
         game.targetX = event.touches[0].clientX - hero.size.w / 2;
-        game.targetY = event.touches[0].clientY - hero.size.h - 30;
+        game.targetY = event.touches[0].clientY - hero.size.h - 50;
         if (game.targetX < 0) game.targetX = 0;
         if (game.targetX > canvas.width - hero.size.w) game.targetX = canvas.width - hero.size.w;
         if (game.targetY < 0) game.targetY = 0;
         if (game.targetY > canvas.height - hero.size.h) game.targetY = canvas.height - hero.size.h;
+        if(event.touches.length >= 2){
+            game.isTouchFire = true;
+        }
     }, { passive: false });
 
 
@@ -64,9 +71,9 @@
         if (event.code === 'Digit2') game.flowSpeed = 4; //(accelerated)
         if (event.code === 'Digit3') game.flowSpeed = 6; //(full throttle!)
         if (event.code === 'Enter' && game.currentState === 'start') {
-            game.currentState = game.states[2];
-            game.stage = 1;
-            game.stageBannerTimer = 120;
+            game.currentState = game.states[1];
+            game.introTimer = 300;
+            game.flowSpeed = 6;
         }
     });
 

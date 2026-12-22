@@ -11,6 +11,7 @@ class Game {
         { flowSpeed: 5 },
         { flowSpeed: 6 }
     ];
+    introTimer = 0;
     stageBannerTimer = 0;
     flowSpeed = 2;
     isPaused = false;
@@ -23,6 +24,7 @@ class Game {
     bullets = [];
     keys = {};
     isTouching = false;
+    isTouchFire = false;
     targetX = 0;
     targetY = 0;
 
@@ -46,7 +48,7 @@ class Game {
                 ctx.beginPath();
                 ctx.strokeStyle = '#00d4ff';
                 ctx.lineWidth = 3;
-                ctx.roundRect(canvas.width / 2 - 100, canvas.height / 2 - 63, 200, 64, 14);
+                ctx.roundRect(canvas.width / 2 - 100, canvas.height / 2 - 64, 200, 64, 14);
                 ctx.stroke();
 
                 ctx.fillStyle = '#00d4ff';
@@ -68,7 +70,9 @@ class Game {
                 hero.draw(ctx);
                 break;
             case "intro":
-
+                // 1. Drawing a starry background
+                starfield.draw(ctx, canvas);
+                hero.draw(ctx);
                 break;
             case "playing":
                 // 1. Drawing a starry background
@@ -101,8 +105,8 @@ class Game {
                     bullet.draw(ctx);
                 });
 
-                // 8. Draw system information 
-                hud.draw(ctx, canvas, this.score, hero, this.isPaused, this.isGameOver);
+                // 8. HUD 
+                hud.draw(ctx, canvas, this.score, hero, this.isPaused, this.isGameOver, this.isTouchFire);
 
                 // STAGE
                 if (this.stageBannerTimer > 0) {
@@ -119,14 +123,32 @@ class Game {
     update(canvas, hero, starfield) {
         switch (this.currentState) {
             case "start":
-                //hero.update(this.keys, this.isTouching, this.targetX, this.targetY, canvas);//Updating the hero's state
                 starfield.update(this.flowSpeed, canvas);//Updating the state of the starry sky    
-
                 const targetY = canvas.height - hero.size.h - 225;
                 if (hero.y > targetY) {
                     hero.y -= hero.speed;
                     this.targetY = hero.y;
                 }
+                break;
+            case "intro":
+                const targetY1 = canvas.height - hero.size.h - 472;
+                const targetY2 = canvas.height - hero.size.h - 225;
+                if (this.introTimer > 0) {
+                    this.introTimer--;
+                    if (this.introTimer >= 258 && hero.y > targetY1 ) {
+                        hero.y -= hero.speed;
+                        this.targetY = hero.y;
+                    }else if (this.introTimer <= 42 && hero.y < targetY2 ) {
+                        hero.y += hero.speed;
+                        this.targetY = hero.y;
+                    }
+                } else {
+                    this.flowSpeed = 2;
+                    this.currentState = this.states[2];
+                    this.stage = 1;
+                    this.stageBannerTimer = 120;
+                }
+                starfield.update(this.flowSpeed, canvas);//Updating the state of the starry sky 
                 break;
             case "playing":
                 if (this.stageBannerTimer > 0) this.stageBannerTimer--;
@@ -135,7 +157,7 @@ class Game {
                 hero.shootCooldown++;//Hero Shot counter
 
                 //Conditions for auto-fire
-                if (this.isTouching && !this.isPaused && !this.isGameOver && hero.shootCooldown >= 15) {
+                if (this.isTouching && this.isTouchFire && !this.isPaused && !this.isGameOver && hero.shootCooldown >= 15) {
                     if (hero.laserEnergy >= 5) {
                         const bullet = new Bullet(hero.x + hero.size.w / 2 - 2, hero.y);
                         this.bullets.push(bullet);
