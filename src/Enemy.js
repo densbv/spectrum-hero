@@ -107,7 +107,7 @@ class Enemy {
 
     damage(isMobile) {
         if(isMobile){
-            this.life -= 4.5;
+            this.life -= 4;
         }else{
             this.life -= 3.5;
         }
