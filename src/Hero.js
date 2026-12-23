@@ -42,7 +42,7 @@ class Hero {
         ctx.globalAlpha = 1;
     }
 
-    update(keys, isTouching, targetX, targetY, canvas) {
+    update(keys, isTouching, targetX, targetY, canvas, isMobile) {
         if (keys['ArrowLeft']) {
             this.x -= this.speed;
             if (this.x < 0) {
@@ -75,13 +75,20 @@ class Hero {
                 this.y += (targetY - this.y) * 0.08;
             }
         }
-        this.laserEnergy = Math.min(100, this.laserEnergy + 0.1);
-        this.armorEnergy = Math.min(100, this.armorEnergy + 0.025);
+        if (isMobile) {
+            this.laserEnergy = Math.min(100, this.laserEnergy + 0.2);
+            this.armorEnergy = Math.min(100, this.armorEnergy + 0.05);
+        } else {
+            this.laserEnergy = Math.min(100, this.laserEnergy + 0.1);
+            this.armorEnergy = Math.min(100, this.armorEnergy + 0.025);
+        }
+
     }
 
-    damage() {
-        if (this.armorEnergy >= 40) {
-            this.armorEnergy -= 40;
+    damage(isMobile) {
+        let minusArmor = isMobile ? 20 : 40;
+        if (this.armorEnergy >= minusArmor) {
+            this.armorEnergy -= minusArmor;
             this.invulnerableTimer = 60;
         } else {
             this.armorEnergy = 0;
@@ -96,7 +103,7 @@ class Hero {
         this.y = canvas.height + 100;
     }
 
-    reset(canvas){
+    reset(canvas) {
         this.lives = 3;
         this.invulnerableTimer = 0;
         this.laserEnergy = 100;

@@ -27,6 +27,7 @@ class Game {
     isTouchFire = false;
     targetX = 0;
     targetY = 0;
+    isMobile = false;
 
     enemy = null;
     enemySpawnTimer = 0;
@@ -152,7 +153,7 @@ class Game {
                 break;
             case "playing":
                 if (this.stageBannerTimer > 0) this.stageBannerTimer--;
-                hero.update(this.keys, this.isTouching, this.targetX, this.targetY, canvas);//Updating the hero's state
+                hero.update(this.keys, this.isTouching, this.targetX, this.targetY, canvas, this.isMobile);//Updating the hero's state
                 starfield.update(this.flowSpeed, canvas);//Updating the state of the starry sky
                 hero.shootCooldown++;//Hero Shot counter
 
@@ -176,7 +177,7 @@ class Game {
                     }
                     if (!meteor.destroyed && hero.invulnerableTimer === 0) {
                         if (this.isCollidingShip(hero, meteor)) { //Collision detection Hero
-                            hero.damage();
+                            hero.damage(this.isMobile);
                             meteor.destroyed = true;
                         }
                     }
@@ -220,7 +221,7 @@ class Game {
 
                 // Enemy Update 
                 if (this.enemy) {
-                    this.enemy.update(canvas, hero);
+                    this.enemy.update(canvas, hero, this.isMobile);
                     this.enemy.shootCooldown++;
                     const shootCount = this.enemy.mode === 1 ? 15 : 60;
                     if (this.enemy.shootCooldown >= shootCount) {
@@ -233,7 +234,7 @@ class Game {
                         this.enemy.shootCooldown = 0;
                     }
                     if (this.isCollidingShip(this.enemy, hero) && hero.invulnerableTimer === 0) { //Collision detection Enemy-Hero
-                        this.enemy.damage();
+                        this.enemy.damage(this.isMobile);
                         if (this.enemy.life <= 0) {
                             this.score += 100;
                             this.enemy = null;
@@ -242,7 +243,7 @@ class Game {
                             this.stageBannerTimer = 120;
                             this.flowSpeed = this.stagesConfig[Math.min(this.stage - 1, this.stagesConfig.length - 1)].flowSpeed;
                         }
-                        hero.damage();
+                        hero.damage(this.isMobile);
                     }
                 }
 
@@ -257,7 +258,7 @@ class Game {
                     });
                     if (this.isCollidingBullet(bulletEnemy, hero) && hero.invulnerableTimer === 0) { //Collision detection BulletEnemy
                         bulletEnemy.y = canvas.height + 100; //bullet hit, deleting bullet
-                        hero.damage();
+                        hero.damage(this.isMobile);
                     }
                 });
                 this.bulletsEnemy = this.bulletsEnemy.filter(b => b.y < canvas.height); //clearing an array
@@ -274,7 +275,7 @@ class Game {
                     });
                     if (this.enemy && this.isCollidingBullet(bullet, this.enemy)) { //Collision detection Hero Bullet
                         bullet.y = -100; //bullet hit, deleting bullet
-                        this.enemy.damage();
+                        this.enemy.damage(this.isMobile);
                         if (this.enemy.life <= 0) {
                             this.score += 100;
                             this.enemy = null;

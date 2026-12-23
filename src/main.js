@@ -15,11 +15,12 @@
 
     //Creating new Game and Setup
     let game = new Game(hero);
-
+    game.isMobile = canvas.width <= 768;
     //Events
     canvas.addEventListener('touchstart', function (event) {
         event.preventDefault();
         game.isTouching = true;
+        game.isMobile = true;
         game.targetX = event.touches[0].clientX - hero.size.w / 2;
         game.targetY = event.touches[0].clientY - hero.size.h - 30;
         if (game.isTouching && game.isGameOver) {

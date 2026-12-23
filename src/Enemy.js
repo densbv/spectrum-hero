@@ -61,7 +61,7 @@ class Enemy {
         ctx.fillRect(barX, this.y - 20, this.life, 10);
     }
 
-    update(canvas, hero) {
+    update(canvas, hero, isMobile) {
         if (this.modeTimer > 0) this.modeTimer--;
         if (this.hitTimer > 0) this.hitTimer--;
         if (this.y < 100) {
@@ -98,11 +98,19 @@ class Enemy {
                 }
             }
         }
-        this.life = Math.min(100, this.life + 0.025);
+        if(isMobile){
+            this.life = Math.min(100, this.life + 0.01);
+        } else {
+            this.life = Math.min(100, this.life + 0.025);
+        }
     }
 
-    damage() {
-        this.life -= 3.5;
+    damage(isMobile) {
+        if(isMobile){
+            this.life -= 5;
+        }else{
+            this.life -= 3.5;
+        }
         this.hitTimer = 6;
     }
 }
