@@ -99,7 +99,7 @@ class Enemy {
             }
         }
         if(isMobile){
-            this.life = Math.min(100, this.life + 0.01);
+            this.life = Math.min(100, this.life + 0.015);
         } else {
             this.life = Math.min(100, this.life + 0.025);
         }
@@ -107,7 +107,7 @@ class Enemy {
 
     damage(isMobile) {
         if(isMobile){
-            this.life -= 5;
+            this.life -= 4.5;
         }else{
             this.life -= 3.5;
         }
