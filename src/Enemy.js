@@ -99,7 +99,7 @@ class Enemy {
             }
         }
         if(isMobile){
-            this.life = Math.min(100, this.life + 0.015);
+            this.life = Math.min(100, this.life + 0.02);
         } else {
             this.life = Math.min(100, this.life + 0.025);
         }

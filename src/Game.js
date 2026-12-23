@@ -294,9 +294,6 @@ class Game {
                 if (hero.lives <= 0) { this.isGameOver = true; }
                 break;
         }
-
-
-
     }
 
     //Collision detection Bullet

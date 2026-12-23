@@ -76,8 +76,8 @@ class Hero {
             }
         }
         if (isMobile) {
-            this.laserEnergy = Math.min(100, this.laserEnergy + 0.125);
-            this.armorEnergy = Math.min(100, this.armorEnergy + 0.05);
+            this.laserEnergy = Math.min(100, this.laserEnergy + 0.12);
+            this.armorEnergy = Math.min(100, this.armorEnergy + 0.03);
         } else {
             this.laserEnergy = Math.min(100, this.laserEnergy + 0.1);
             this.armorEnergy = Math.min(100, this.armorEnergy + 0.025);
