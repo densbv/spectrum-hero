@@ -189,6 +189,7 @@ class Game {
                     if (!crystal.destroyed) {
                         if (this.isCollidingShip(hero, crystal)) { //Collision detection Hero
                             hero.laserEnergy = Math.min(100, hero.laserEnergy + 20);
+                            hero.laserEnergy = Math.max(100, this.score += 10);
                             crystal.destroyed = true;
                         }
                     }
