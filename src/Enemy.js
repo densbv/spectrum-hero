@@ -19,6 +19,8 @@ class Enemy {
     shootCooldown = 0;
     hitTimer = 0;
     color = '';
+    mode = 0; //0 - Patrol Mode (Dance), 1 - Hunting Mode
+    modeTimer = 0;
 
     static shipsTemplate = [
         { img: 'assets/enemys/1.png', width: 91, height: 99, color: '#f50909' },
@@ -59,23 +61,42 @@ class Enemy {
         ctx.fillRect(barX, this.y - 20, this.life, 10);
     }
 
-    update(canvas) {
+    update(canvas, hero) {
+        if (this.modeTimer > 0) this.modeTimer--;
         if (this.hitTimer > 0) this.hitTimer--;
         if (this.y < 100) {
             this.y += this.enterSpeed;
         } else {
-            this.x += this.speed * this.direction;
-            if (this.x + this.size.w > canvas.width) {
-                this.x = canvas.width - this.size.w;
-                this.direction = -1;
+            if (this.mode === 0) { // Patrol Mode (Dance)
+                this.x += this.speed * this.direction;
+                if (this.x + this.size.w > canvas.width) {
+                    this.x = canvas.width - this.size.w;
+                    this.direction = -1;
+                }
+                if (this.x <= 0) {
+                    this.x = 0;
+                    this.direction = 1;
+                }
+                this.y += this.speedY * this.directionY;
+                if (this.y > 200) this.directionY = -1;
+                if (this.y <= 100) this.directionY = 1;
+                if (this.modeTimer === 0) {
+                    this.modeTimer = 300;
+                    this.mode = 1;
+                }
+            } else if (this.mode === 1) { // Hunting Mode
+                const targetX = hero.x + hero.size.w / 2 - this.size.w / 2;
+                if (targetX > this.x && this.x < canvas.width - this.size.w) {
+                    this.x += (targetX - this.x) * 0.025;
+                }
+                if (targetX < this.x && this.x > 0) {
+                    this.x -= (this.x - targetX) * 0.025;
+                }
+                if (this.modeTimer === 0) {
+                    this.modeTimer = 300;
+                    this.mode = 0;
+                }
             }
-            if (this.x <= 0) {
-                this.x = 0;
-                this.direction = 1;
-            }
-            this.y += this.speedY * this.directionY;
-            if (this.y > 200) this.directionY = -1;
-            if (this.y <= 100) this.directionY = 1;
         }
         this.life = Math.min(100, this.life + 0.025);
     }

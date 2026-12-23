@@ -215,13 +215,15 @@ class Game {
                     this.enemy.destroyed = false;
                     this.enemySpawnTimer = 0;
                     this.enemyNextSpawn = Math.floor(Math.random() * 240) + 240;
+                    this.enemy.modeTimer = 300;
                 }
 
                 // Enemy Update 
                 if (this.enemy) {
-                    this.enemy.update(canvas);
+                    this.enemy.update(canvas, hero);
                     this.enemy.shootCooldown++;
-                    if (this.enemy.shootCooldown >= 60) {
+                    const shootCount = this.enemy.mode === 1 ? 15 : 60;
+                    if (this.enemy.shootCooldown >= shootCount) {
                         const bulletEnemy = new Bullet(this.enemy.x + this.enemy.size.w / 2 - 2,
                             this.enemy.y + this.enemy.size.h / 2 + 30);
                         bulletEnemy.directionY = -1;
