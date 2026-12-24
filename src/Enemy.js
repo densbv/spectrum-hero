@@ -81,20 +81,20 @@ class Enemy {
                 if (this.y > 200) this.directionY = -1;
                 if (this.y <= 100) this.directionY = 1;
                 if (this.modeTimer === 0) {
-                    this.modeTimer = 300;
-                    this.mode = 1;
+                    this.mode = 1;// Hunting Mode
+                    this.modeTimer = 100;
                 }
             } else if (this.mode === 1) { // Hunting Mode
                 const targetX = hero.x + hero.size.w / 2 - this.size.w / 2;
                 if (targetX > this.x && this.x < canvas.width - this.size.w) {
-                    this.x += (targetX - this.x) * 0.025;
+                    this.x += (targetX - this.x) * 0.015;
                 }
                 if (targetX < this.x && this.x > 0) {
-                    this.x -= (this.x - targetX) * 0.025;
+                    this.x -= (this.x - targetX) * 0.015;
                 }
                 if (this.modeTimer === 0) {
+                    this.mode = 0;// Patrol Mode (Dance)
                     this.modeTimer = 300;
-                    this.mode = 0;
                 }
             }
         }

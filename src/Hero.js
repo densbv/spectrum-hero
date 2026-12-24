@@ -69,10 +69,10 @@ class Hero {
         }
         if (isTouching) {
             if (targetX != this.x) {
-                this.x += (targetX - this.x) * 0.08;
+                this.x += (targetX - this.x) * 0.1;
             }
             if (targetY != this.y) {
-                this.y += (targetY - this.y) * 0.08;
+                this.y += (targetY - this.y) * 0.1;
             }
         }
         if (isMobile) {

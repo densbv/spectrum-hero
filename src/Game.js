@@ -7,9 +7,7 @@ class Game {
     stagesConfig = [
         { flowSpeed: 2 },
         { flowSpeed: 3 },
-        { flowSpeed: 4 },
-        { flowSpeed: 5 },
-        { flowSpeed: 6 }
+        { flowSpeed: 4 }
     ];
     introTimer = 0;
     stageBannerTimer = 0;
@@ -18,6 +16,7 @@ class Game {
     score = 0;
     isGameOver = false;
     meteors = [];
+    meteorDebrises = [];
     crystals = [];
     spawnTimer = 0;
     nextSpawn = 90;
@@ -89,6 +88,11 @@ class Game {
                     meteor.draw(ctx);
                 });
 
+                // 3-1. Draw MeteorsDebris
+                this.meteorDebrises.forEach(meteorDebris => {
+                    meteorDebris.draw(ctx);
+                });
+
                 // 4. Draw Hero
                 hero.draw(ctx);
 
@@ -155,17 +159,22 @@ class Game {
                 if (this.stageBannerTimer > 0) this.stageBannerTimer--;
                 hero.update(this.keys, this.isTouching, this.targetX, this.targetY, canvas, this.isMobile);//Updating the hero's state
                 starfield.update(this.flowSpeed, canvas);//Updating the state of the starry sky
+
                 hero.shootCooldown++;//Hero Shot counter
 
                 //Conditions for auto-fire
                 if (this.isTouching && this.isTouchFire && !this.isPaused && !this.isGameOver && hero.shootCooldown >= 15) {
-                    if (hero.laserEnergy >= 5) {
+                    if (hero.laserEnergy >= 2) {
                         const bullet = new Bullet(hero.x + hero.size.w / 2 - 2, hero.y);
                         this.bullets.push(bullet);
-                        hero.laserEnergy -= 5;
+                        hero.laserEnergy -= 2;
                         hero.shootCooldown = 0;
                     }
                 }
+
+                this.meteorDebrises.forEach(meteorDebris =>{
+                    meteorDebris.update();
+                });
 
                 // Updating and verifying METEORS interactions 
                 this.meteors.forEach(meteor => {
@@ -173,12 +182,16 @@ class Game {
                     if (!meteor.destroyed && this.enemy) {
                         if (this.isCollidingShip(this.enemy, meteor)) { //Collision detection Enemy
                             meteor.destroyed = true;
+                            const meteorDebris = new MeteorDebris(meteor);
+                            this.meteorDebrises.push(meteorDebris);
                         }
                     }
                     if (!meteor.destroyed && hero.invulnerableTimer === 0) {
                         if (this.isCollidingShip(hero, meteor)) { //Collision detection Hero
                             hero.damage(this.isMobile);
                             meteor.destroyed = true;
+                            const meteorDebris = new MeteorDebris(meteor);
+                            this.meteorDebrises.push(meteorDebris);
                         }
                     }
                 });
@@ -188,11 +201,21 @@ class Game {
                     crystal.update(this.flowSpeed);
                     if (!crystal.destroyed) {
                         if (this.isCollidingShip(hero, crystal)) { //Collision detection Hero
-                            if (hero.laserEnergy >= 100) {
-                                this.score += 10;
-                            } else {
-                                hero.laserEnergy = Math.min(100, hero.laserEnergy + 20);
+                            if (crystal.color === 'green') {
+                                if (hero.laserEnergy >= 100) {
+                                    this.score += 10;
+                                } else {
+                                    hero.laserEnergy = Math.min(100, hero.laserEnergy + 20);
+                                }
                             }
+                            if (crystal.color === 'blue') {
+                                if (hero.armorEnergy >= 100) {
+                                    this.score += 10;
+                                } else {
+                                    hero.armorEnergy = Math.min(100, hero.armorEnergy + 20);
+                                }
+                            }
+
                             crystal.destroyed = true;
                         }
                     }
@@ -227,7 +250,7 @@ class Game {
                 if (this.enemy) {
                     this.enemy.update(canvas, hero, this.isMobile);
                     this.enemy.shootCooldown++;
-                    const shootCount = this.enemy.mode === 1 ? 15 : 60;
+                    const shootCount = this.enemy.mode === 1 ? 30 : 60;
                     if (this.enemy.shootCooldown >= shootCount) {
                         const bulletEnemy = new Bullet(this.enemy.x + this.enemy.size.w / 2 - 2,
                             this.enemy.y + this.enemy.size.h / 2 + 30);
@@ -258,6 +281,8 @@ class Game {
                         if (this.isCollidingBullet(bulletEnemy, meteor)) { //Collision detection BulletEnemy
                             bulletEnemy.y = canvas.height + 100; // bullet hit, deleting bullet
                             meteor.destroyed = true;
+                            const meteorDebris = new MeteorDebris(meteor);
+                            this.meteorDebrises.push(meteorDebris);
                         }
                     });
                     if (this.isCollidingBullet(bulletEnemy, hero) && hero.invulnerableTimer === 0) { //Collision detection BulletEnemy
@@ -275,6 +300,8 @@ class Game {
                             bullet.y = -100; //bullet hit, deleting bullet
                             meteor.destroyed = true;
                             this.score += 10;
+                            const meteorDebris = new MeteorDebris(meteor);
+                            this.meteorDebrises.push(meteorDebris);
                         }
                     });
                     if (this.enemy && this.isCollidingBullet(bullet, this.enemy)) { //Collision detection Hero Bullet
@@ -292,6 +319,7 @@ class Game {
                 });
                 this.bullets = this.bullets.filter(b => b.y + b.height > 0);//clearing an array
                 this.meteors = this.meteors.filter(m => m.y < canvas.height && !m.destroyed);
+                this.meteorDebrises = this.meteorDebrises.filter(md => md.life > 0);
                 this.crystals = this.crystals.filter(c => c.y < canvas.height && !c.destroyed);
 
                 if (hero.invulnerableTimer > 0) hero.invulnerableTimer--;
