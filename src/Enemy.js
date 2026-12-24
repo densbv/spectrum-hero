@@ -124,9 +124,9 @@ class Enemy {
 
     damage(isMobile) {
         if (isMobile) {
-            this.life -= 4;
+            this.life -= 5;
         } else {
-            this.life -= 3.5;
+            this.life -= 4.5;
         }
         this.hitTimer = 6;
     }
