@@ -34,10 +34,12 @@ class Enemy {
 
     constructor(stage) {
         // 1. Create Enemy image
-        if(stage <= 6){
-            const shipTemplate = Enemy.shipsTemplate[Math.min(stage - 1, Enemy.shipsTemplate.length - 1)];
-        } else{
+        let shipTemplate;
+        if (stage <= 6) {
+            shipTemplate = Enemy.shipsTemplate[stage - 1];
+        } else {
             const randomIndex = Math.floor(Math.random() * Enemy.shipsTemplate.length);
+            shipTemplate = Enemy.shipsTemplate[randomIndex];
         }
         
         const img = new Image();
