@@ -14,7 +14,8 @@
     const hud = new Hud();
 
     //Creating new Game and Setup
-    let game = new Game(hero);
+    const sound = new Sound();
+    let game = new Game(hero, sound);
     game.isMobile = canvas.width <= 768;
     //Events
     canvas.addEventListener('touchstart', function (event) {
@@ -60,13 +61,6 @@
         }
         if (game.isGameOver && event.code === 'KeyR') {
             game.reset(hero, canvas);
-        }
-        if (event.code === 'Space' && !game.isPaused && !game.isGameOver) {
-            if (hero.laserEnergy >= 5) {
-                const bullet = new Bullet(hero.x + hero.size.w / 2 - 2, hero.y);
-                game.bullets.push(bullet);
-                hero.laserEnergy -= 5;
-            }
         }
         if (event.code === 'Digit1') game.flowSpeed = 2; //(cruising speed)
         if (event.code === 'Digit2') game.flowSpeed = 4; //(accelerated)

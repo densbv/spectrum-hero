@@ -21,6 +21,7 @@ class Enemy {
     color = '';
     mode = 0; //0 - Patrol Mode (Dance), 1 - Hunting Mode
     modeTimer = 0;
+    shieldActive = 0;
 
     static shipsTemplate = [
         { img: 'assets/enemys/1.png', width: 91, height: 99, color: '#f50909' },
@@ -55,10 +56,24 @@ class Enemy {
 
         const barX = this.x + this.size.w / 2 - 50;
 
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.15)'; //HP
         ctx.fillRect(barX, this.y - 20, 100, 10);
         ctx.fillStyle = this.color;
         ctx.fillRect(barX, this.y - 20, this.life, 10);
+
+        const targetX = this.x + this.size.w / 2;
+        const targetY = this.y + this.size.h / 2;
+
+        if (this.shieldActive) {
+            ctx.beginPath();
+            ctx.arc(targetX, targetY, Math.max(this.size.w, this.size.h) / 2 + 40, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.fill();
+            ctx.strokeStyle = this.color;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
     }
 
     update(canvas, hero, isMobile) {
@@ -83,6 +98,7 @@ class Enemy {
                 if (this.modeTimer === 0) {
                     this.mode = 1;// Hunting Mode
                     this.modeTimer = 100;
+                    this.shieldActive = 1;//ShieldActive
                 }
             } else if (this.mode === 1) { // Hunting Mode
                 const targetX = hero.x + hero.size.w / 2 - this.size.w / 2;
@@ -95,10 +111,11 @@ class Enemy {
                 if (this.modeTimer === 0) {
                     this.mode = 0;// Patrol Mode (Dance)
                     this.modeTimer = 300;
+                     this.shieldActive = 0;//ShieldActive
                 }
             }
         }
-        if(isMobile){
+        if (isMobile) {
             this.life = Math.min(100, this.life + 0.02);
         } else {
             this.life = Math.min(100, this.life + 0.025);
@@ -106,9 +123,9 @@ class Enemy {
     }
 
     damage(isMobile) {
-        if(isMobile){
+        if (isMobile) {
             this.life -= 4;
-        }else{
+        } else {
             this.life -= 3.5;
         }
         this.hitTimer = 6;

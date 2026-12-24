@@ -1,4 +1,4 @@
-const CACHE_NAME = "spectrum-hero-v35";
+const CACHE_NAME = "spectrum-hero-v36";
 const ASSETS = [
   "/spectrum-hero/",
   "/spectrum-hero/index.html",
@@ -32,6 +32,11 @@ const ASSETS = [
   "/spectrum-hero/assets/enemys/6.png",
   "/spectrum-hero/assets/enemys/8B.png",
   "/spectrum-hero/assets/icons/laserGreen15.png",
+  "/spectrum-hero/src/MeteorDebris.js",
+  "/spectrum-hero/src/Sound.js",
+  "/spectrum-hero/assets/meteors/meteorGreyDebris.png",
+  "/spectrum-hero/assets/crystals/crystal-blue3.png",
+
 
 ];
 

@@ -27,16 +27,17 @@ class Game {
     targetX = 0;
     targetY = 0;
     isMobile = false;
-
+    sound = null;
     enemy = null;
     enemySpawnTimer = 0;
     enemyNextSpawn = 120;
     bulletsEnemy = [];
 
-    constructor(hero) {
+    constructor(hero, sound) {
         this.targetX = hero.x;
         this.targetY = hero.y;
         this.currentState = this.states[0];
+        this.sound = sound;
     }
 
     draw(ctx, canvas, starfield, hud, hero) {
@@ -163,11 +164,12 @@ class Game {
                 hero.shootCooldown++;//Hero Shot counter
 
                 //Conditions for auto-fire
-                if (this.isTouching && this.isTouchFire && !this.isPaused && !this.isGameOver && hero.shootCooldown >= 15) {
-                    if (hero.laserEnergy >= 2) {
+                if ((this.keys[' '] || this.isTouchFire) && !this.isPaused && !this.isGameOver && hero.shootCooldown >= 15) {
+                    if (hero.laserEnergy >= 5) {
                         const bullet = new Bullet(hero.x + hero.size.w / 2 - 2, hero.y);
                         this.bullets.push(bullet);
-                        hero.laserEnergy -= 2;
+                        this.sound.playLaser();
+                        hero.laserEnergy -= 5;
                         hero.shootCooldown = 0;
                     }
                 }
@@ -252,6 +254,7 @@ class Game {
                     this.enemy.shootCooldown++;
                     const shootCount = this.enemy.mode === 1 ? 30 : 60;
                     if (this.enemy.shootCooldown >= shootCount) {
+                        this.sound.playEnemyLaser();
                         const bulletEnemy = new Bullet(this.enemy.x + this.enemy.size.w / 2 - 2,
                             this.enemy.y + this.enemy.size.h / 2 + 30);
                         bulletEnemy.directionY = -1;
@@ -261,7 +264,9 @@ class Game {
                         this.enemy.shootCooldown = 0;
                     }
                     if (this.isCollidingShip(this.enemy, hero) && hero.invulnerableTimer === 0) { //Collision detection Enemy-Hero
-                        this.enemy.damage(this.isMobile);
+                        if(!this.enemy.shieldActive){
+                            this.enemy.damage(this.isMobile);
+                        }
                         if (this.enemy.life <= 0) {
                             this.score += 100;
                             this.enemy = null;
@@ -306,7 +311,9 @@ class Game {
                     });
                     if (this.enemy && this.isCollidingBullet(bullet, this.enemy)) { //Collision detection Hero Bullet
                         bullet.y = -100; //bullet hit, deleting bullet
-                        this.enemy.damage(this.isMobile);
+                        if(!this.enemy.shieldActive){
+                            this.enemy.damage(this.isMobile);
+                        }
                         if (this.enemy.life <= 0) {
                             this.score += 100;
                             this.enemy = null;
@@ -352,6 +359,7 @@ class Game {
         this.score = 0;
         this.isGameOver = false;
         this.meteors = [];
+        this.meteorDebrises = [];
         this.crystals = [];
         this.spawnTimer = 0;
         this.bullets = [];
