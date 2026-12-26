@@ -104,7 +104,7 @@ class Enemy {
                 if (this.y <= 100) this.directionY = 1;
                 if (this.modeTimer === 0) {
                     this.mode = 1;// Hunting Mode
-                    this.modeTimer = 100;
+                    this.modeTimer = 150;
                     this.shieldActive = 1;//ShieldActive
                 }
             } else if (this.mode === 1) { // Hunting Mode
