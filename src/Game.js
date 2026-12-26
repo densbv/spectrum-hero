@@ -66,7 +66,7 @@ class Game {
                 ctx.fillStyle = '#00ff88';
                 ctx.font = 'bold 36px monospace';
                 ctx.textAlign = 'center';
-                ctx.fillText('Spectrum Hero', canvas.width / 2, 225);
+                ctx.fillText('Spectrum Hero', canvas.width / 2, canvas.height / 4);
 
                 hero.draw(ctx);
                 break;
@@ -130,15 +130,15 @@ class Game {
         switch (this.currentState) {
             case "start":
                 starfield.update(this.flowSpeed, canvas);//Updating the state of the starry sky    
-                const targetY = canvas.height - hero.size.h - 225;
+                const targetY = canvas.height - canvas.height / 4;
                 if (hero.y > targetY) {
                     hero.y -= hero.speed;
                     this.targetY = hero.y;
                 }
                 break;
             case "intro":
-                const targetY1 = canvas.height - hero.size.h - 472;
-                const targetY2 = canvas.height - hero.size.h - 225;
+                const targetY1 = canvas.height / 2;
+                const targetY2 = canvas.height - canvas.height / 4;
                 if (this.introTimer > 0) {
                     this.introTimer--;
                     if (this.introTimer >= 258 && hero.y > targetY1) {
@@ -174,7 +174,7 @@ class Game {
                     }
                 }
 
-                this.meteorDebrises.forEach(meteorDebris =>{
+                this.meteorDebrises.forEach(meteorDebris => {
                     meteorDebris.update();
                 });
 
@@ -252,8 +252,20 @@ class Game {
                 if (this.enemy) {
                     this.enemy.update(canvas, hero, this.isMobile);
                     this.enemy.shootCooldown++;
-                    const shootCount = this.enemy.mode === 1 ? 30 : 60;
+                    let shootCount = 90; // длинная пауза между сериями
+                    if (this.enemy.mode === 1) {
+                        shootCount = 30; // режим охоты
+                    } else if (this.enemy.burstLeft > 0) {
+                        shootCount = 10; // очередь уже идёт — стреляем быстро!
+                    }
                     if (this.enemy.shootCooldown >= shootCount) {
+                        if (this.enemy.mode === 0) {
+                            if (this.enemy.burstLeft === 0) {
+                                this.enemy.burstLeft = Math.floor(Math.random() * 3) + 2; // зарядили ещё 2..4 пули
+                            } else {
+                                this.enemy.burstLeft--; // выстрелили одну из очереди
+                            }
+                        }
                         this.sound.playEnemyLaser();
                         const bulletEnemy = new Bullet(this.enemy.x + this.enemy.size.w / 2 - 2,
                             this.enemy.y + this.enemy.size.h / 2 + 30);
@@ -264,7 +276,7 @@ class Game {
                         this.enemy.shootCooldown = 0;
                     }
                     if (this.isCollidingShip(this.enemy, hero) && hero.invulnerableTimer === 0) { //Collision detection Enemy-Hero
-                        if(!this.enemy.shieldActive){
+                        if (!this.enemy.shieldActive) {
                             this.enemy.damage(this.isMobile);
                         }
                         if (this.enemy.life <= 0) {
@@ -311,7 +323,7 @@ class Game {
                     });
                     if (this.enemy && this.isCollidingBullet(bullet, this.enemy)) { //Collision detection Hero Bullet
                         bullet.y = -100; //bullet hit, deleting bullet
-                        if(!this.enemy.shieldActive){
+                        if (!this.enemy.shieldActive) {
                             this.enemy.damage(this.isMobile);
                         }
                         if (this.enemy.life <= 0) {

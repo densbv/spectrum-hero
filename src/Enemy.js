@@ -22,6 +22,8 @@ class Enemy {
     mode = 0; //0 - Patrol Mode (Dance), 1 - Hunting Mode
     modeTimer = 0;
     shieldActive = 0;
+    burstLeft = 0;
+    shootDelay = 0;
 
     static shipsTemplate = [
         { img: 'assets/enemys/1.png', width: 91, height: 99, color: '#f50909' },
@@ -104,8 +106,9 @@ class Enemy {
                 if (this.y <= 100) this.directionY = 1;
                 if (this.modeTimer === 0) {
                     this.mode = 1;// Hunting Mode
-                    this.modeTimer = 150;
+                    this.modeTimer = Math.floor(Math.random() * (150 - 80 + 1)) + 80; 
                     this.shieldActive = 1;//ShieldActive
+                    this.burstLeft = 0;
                 }
             } else if (this.mode === 1) { // Hunting Mode
                 const targetX = hero.x + hero.size.w / 2 - this.size.w / 2;
@@ -117,7 +120,7 @@ class Enemy {
                 }
                 if (this.modeTimer === 0) {
                     this.mode = 0;// Patrol Mode (Dance)
-                    this.modeTimer = 300;
+                    this.modeTimer = Math.floor(Math.random() * (420 - 220 + 1)) + 220; 
                      this.shieldActive = 0;//ShieldActive
                 }
             }
